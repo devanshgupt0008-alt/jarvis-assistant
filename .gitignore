@@ -1,0 +1,21 @@
+# Secrets, signing keys, and local runtime state
+*.jks
+*.keystore
+*.idsig
+keystore-credentials.txt
+.env
+.env.*
+certs/
+*.key
+*.crt
+*.pem
+desktop/data/
+users.json
+security.log
+memory.json
+e2ee/
+avatars/
+__pycache__/
+*.pyc
+android/build/
+.DS_Store
