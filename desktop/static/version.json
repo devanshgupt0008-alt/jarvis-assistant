@@ -7,33 +7,34 @@
   "founder": "Devansh Gupta",
   "github_profile": "https://github.com/devanshgupt0008-alt",
   "signer_sha256": "63c8bd2f6072cbda741f9b73774ceb6715338a2364308a9f6a7e32e2903d4a82",
-  "download_url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/downloads/JARVIS-AI-v5.9.5-Play-Android16.apk",
+  "download_url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/raw/main/downloads/JARVIS-AI-v5.9.5-Play-Android16.apk",
+  "play_store_bundle_url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/raw/main/downloads/JARVIS-AI-v5.9.5-Play-Android16.aab",
+  "release_page_url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/releases/tag/v5.9.5-PLAY",
+  "privacy_policy_url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/PRIVACY_POLICY.md",
   "downloads": [
     {
       "name": "J.A.R.V.I.S. Google Play App Bundle (.aab, v5.9.5-PLAY)",
       "file": "JARVIS-AI-v5.9.5-Play-Android16.aab",
-      "size_label": "bundletool validated",
+      "size_label": "287,420 bytes (bundletool validated)",
       "sha256": "1a0bed7d6329a522606b2e4a676a5c0e4b1884042f3681d77d17ffe43bf4edc3",
-      "url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/downloads/JARVIS-AI-v5.9.5-Play-Android16.aab",
+      "url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/raw/main/downloads/JARVIS-AI-v5.9.5-Play-Android16.aab",
       "notes": "Google Play Console upload format (targetSdk 36, minSdk 24), About/Learn More links to full GitHub repo, MIT License, Privacy Policy."
     },
     {
       "name": "J.A.R.V.I.S. Android APK (v5.9.5-PLAY)",
       "file": "JARVIS-AI-v5.9.5-Play-Android16.apk",
-      "size_label": "zipalign + apksigner v1/v2/v3",
+      "size_label": "300,123 bytes (zipalign + apksigner v1/v2/v3)",
       "sha256": "b704ba815569773339886ac19ef778243a6196e5f41df6bbcd4f383f7b176ad6",
-      "url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/downloads/JARVIS-AI-v5.9.5-Play-Android16.apk",
-      "notes": "Direct sideload APK with About / Learn More card linking full GitHub repo & Privacy Policy."
+      "url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/raw/main/downloads/JARVIS-AI-v5.9.5-Play-Android16.apk",
+      "notes": "Direct sideload APK with About / Learn More card linking full HTTPS GitHub repo & Privacy Policy."
     },
     {
       "name": "J.A.R.V.I.S. Desktop HTTPS Server (v13.4-PERKEY)",
       "file": "JARVIS-Stark-Edition-HTTPS-v13.4.zip",
       "size_label": "569,186 bytes",
       "sha256": "2aeaca2c54f94d9d4b737ee30ff40567c05d9572662371f425e9e1f09d8698a8",
-      "url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/downloads/JARVIS-Stark-Edition-HTTPS-v13.4.zip",
-      "notes": "Enforces compulsory unique per-user Personal Keys (no shared key; duplicates rejected HTTP 409), key rotation & key sign-in, async HTTPS second-phone alert webhook (--alert-webhook), and mobile /alerts Owner Alert Feed."
+      "url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/raw/main/downloads/JARVIS-Stark-Edition-HTTPS-v13.4.zip",
+      "notes": "TLS 1.2+ server with compulsory unique per-user Personal Keys, /alerts Owner Alert Feed, second-phone HTTPS webhook, Zero-AI 403 bot firewall."
     }
-  ],
-  "play_store_bundle_url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/downloads/JARVIS-AI-v5.9.5-Play-Android16.aab",
-  "privacy_policy_url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/PRIVACY_POLICY.md"
+  ]
 }
