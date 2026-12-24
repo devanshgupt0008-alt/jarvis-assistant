@@ -303,8 +303,8 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
     // ---------- Keyless Live Internet Knowledge (Wiki + Hindi Wiki + DDG + Dictionary + Weather) ----------
     private static final String LIVE_UA = "JARVISPersonalAssistant/5.9 (https://github.com/devanshgupt0008-alt; personal-android) Java/HttpURLConnection";
-    private static final int APP_VERSION_CODE = 20;
-    private static final String APP_VERSION_NAME = "5.9.4-PERKEY";
+    private static final int APP_VERSION_CODE = 21;
+    private static final String APP_VERSION_NAME = "5.9.5-PLAY";
     private static final String SIGNER_SHA256 = "63c8bd2f6072cbda741f9b73774ceb6715338a2364308a9f6a7e32e2903d4a82";
 
     private void emitMicActive(boolean on) {
@@ -1737,7 +1737,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
                     .put("signerSha256", SIGNER_SHA256)
                     .toString();
             } catch (Exception e) {
-                return "{\"versionCode\":20,\"versionName\":\"5.9.4-PERKEY\"}";
+                return "{\"versionCode\":21,\"versionName\":\"5.9.5-PLAY\"}";
             }
         }
         @JavascriptInterface public void checkForUpdate(String manifestUrl) { checkForUpdateAsync(manifestUrl); }

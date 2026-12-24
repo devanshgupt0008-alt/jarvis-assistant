@@ -1,21 +1,29 @@
 {
   "desktop_version": "13.4-PERKEY",
-  "android_version": "5.9.4-PERKEY",
-  "android_version_code": 20,
+  "android_version": "5.9.5-PLAY",
+  "android_version_code": 21,
   "update_available": false,
   "released_at": "2026-12-24",
   "founder": "Devansh Gupta",
   "github_profile": "https://github.com/devanshgupt0008-alt",
   "signer_sha256": "63c8bd2f6072cbda741f9b73774ceb6715338a2364308a9f6a7e32e2903d4a82",
-  "download_url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/downloads/JARVIS-AI-v5.9.4-PerKey-Android16.apk",
+  "download_url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/downloads/JARVIS-AI-v5.9.5-Play-Android16.apk",
   "downloads": [
     {
-      "name": "J.A.R.V.I.S. Android APK (v5.9.4-PERKEY)",
-      "file": "JARVIS-AI-v5.9.4-PerKey-Android16.apk",
-      "size_label": "296,027 bytes",
-      "sha256": "c9f04ba455043d3e99e011661461204387d23852a10d0c83f0cf53d71d801cde",
-      "url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/downloads/JARVIS-AI-v5.9.4-PerKey-Android16.apk",
-      "notes": "Compulsory unique per-user Personal Access Key gate (every user creates their own key), 2nd-phone alert setup guide, plus all v5.9.3 audit logging, GitHub HTTPS hardening, safe badges, PTT-only mic, and 4 Hindi/Hinglish voice styles."
+      "name": "J.A.R.V.I.S. Google Play App Bundle (.aab, v5.9.5-PLAY)",
+      "file": "JARVIS-AI-v5.9.5-Play-Android16.aab",
+      "size_label": "bundletool validated",
+      "sha256": "1a0bed7d6329a522606b2e4a676a5c0e4b1884042f3681d77d17ffe43bf4edc3",
+      "url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/downloads/JARVIS-AI-v5.9.5-Play-Android16.aab",
+      "notes": "Google Play Console upload format (targetSdk 36, minSdk 24), About/Learn More links to full GitHub repo, MIT License, Privacy Policy."
+    },
+    {
+      "name": "J.A.R.V.I.S. Android APK (v5.9.5-PLAY)",
+      "file": "JARVIS-AI-v5.9.5-Play-Android16.apk",
+      "size_label": "zipalign + apksigner v1/v2/v3",
+      "sha256": "b704ba815569773339886ac19ef778243a6196e5f41df6bbcd4f383f7b176ad6",
+      "url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/downloads/JARVIS-AI-v5.9.5-Play-Android16.apk",
+      "notes": "Direct sideload APK with About / Learn More card linking full GitHub repo & Privacy Policy."
     },
     {
       "name": "J.A.R.V.I.S. Desktop HTTPS Server (v13.4-PERKEY)",
@@ -25,5 +33,7 @@
       "url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/downloads/JARVIS-Stark-Edition-HTTPS-v13.4.zip",
       "notes": "Enforces compulsory unique per-user Personal Keys (no shared key; duplicates rejected HTTP 409), key rotation & key sign-in, async HTTPS second-phone alert webhook (--alert-webhook), and mobile /alerts Owner Alert Feed."
     }
-  ]
+  ],
+  "play_store_bundle_url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/downloads/JARVIS-AI-v5.9.5-Play-Android16.aab",
+  "privacy_policy_url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/PRIVACY_POLICY.md"
 }
