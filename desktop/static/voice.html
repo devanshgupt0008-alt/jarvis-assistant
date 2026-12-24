@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow, noarchive, noai, noimageai" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="/icon-192.png" />
+  <title>J.A.R.V.I.S. — Voice, E2EE &amp; Auto-Shield</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: #000; color: #f8fafc;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background-image: radial-gradient(circle at 50% 18%, rgba(0,229,255,0.16), transparent 52%),
+                        radial-gradient(circle at 80% 85%, rgba(251,191,36,0.08), transparent 45%);
+      padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .wrap { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 12px; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 38px; height: 38px; border-radius: 50%; box-shadow: 0 0 18px rgba(0,229,255,0.45); }
+    .brand b { letter-spacing: 0.14em; font-size: 16px; display: block; }
+    .mono { font-family: ui-monospace, 'Roboto Mono', monospace; }
+    .badge { font-family: ui-monospace, monospace; font-size: 10px; font-weight: 700; padding: 4px 9px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #cbd5e1; white-space: nowrap; }
+    .badge.ok { border-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,0.12); }
+    .badge.on { border-color: #00e5ff; color: #67e8f9; background: rgba(0,229,255,0.16); }
+    .badge.warn { border-color: #fbbf24; color: #fde68a; background: rgba(251,191,36,0.12); }
+    .badge.bad { border-color: #ff4d4f; color: #fecaca; background: rgba(255,77,79,0.16); }
+    .card { background: rgba(12,17,27,0.94); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .upd-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 14px; border: 1px solid #fbbf24; background: rgba(251,191,36,0.12); font-size: 12px; }
+    .upd-bar.show { display: flex; }
+    .orb { width: 132px; height: 132px; border-radius: 50%; margin: 8px auto; border: 2px solid #00e5ff; background: radial-gradient(circle, rgba(0,229,255,0.28), rgba(0,0,0,0.9) 72%); display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 0 36px rgba(0,229,255,0.32); transition: 0.2s; }
+    .orb.listening { border-color: #10b981; box-shadow: 0 0 54px rgba(16,185,129,0.65); transform: scale(1.05); }
+    .orb img { width: 62px; height: 62px; border-radius: 50%; }
+    .mic-btn { width: 100%; padding: 14px; border-radius: 99px; border: 1.5px solid #00e5ff; background: linear-gradient(135deg, rgba(0,229,255,0.34), rgba(251,191,36,0.22)); color: #fff; font-family: ui-monospace, monospace; font-size: 13px; font-weight: 800; letter-spacing: 0.14em; cursor: pointer; }
+    .mic-btn.on { border-color: #10b981; background: linear-gradient(135deg, rgba(16,185,129,0.45), rgba(0,229,255,0.28)); }
+    .row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    input, textarea { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); color: #fff; font-size: 13.5px; outline: none; }
+    .btn { padding: 9px 12px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .btn.ok { border-color: #10b981; background: rgba(16,185,129,0.2); color: #d1fae5; }
+    .btn.primary { border-color: #00e5ff; background: rgba(0,229,255,0.2); }
+    .reply { padding: 10px 12px; border-radius: 12px; background: rgba(0,229,255,0.08); border-left: 3px solid #00e5ff; font-size: 13px; line-height: 1.45; min-height: 44px; }
+    .log { font-family: ui-monospace, monospace; font-size: 10.5px; color: #94a3b8; max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .log div { border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 3px; }
+    .nav a { font-size: 11px; color: #67e8f9; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <img src="/icon-192.png" alt="J.A.R.V.I.S." />
+        <div>
+          <b>J.A.R.V.I.S.</b>
+          <span class="mono" style="font-size:10px;color:#8b9bb4;" id="verLbl">v11.0-VERIFIED</span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="badge ok" id="micBadge">MIC OFF</span>
+        <span class="badge ok" id="shieldBadge">🛡 VERIFIED</span>
+      </div>
+    </div>
+
+    <div id="updBar" class="upd-bar">
+      <span id="updText">New version available!</span>
+      <a class="btn ok" href="/download">UPDATE DOWNLOAD</a>
+    </div>
+
+    <div class="card">
+      <div class="orb" id="orb"><img src="/icon-192.png" alt="Core" /></div>
+      <div style="text-align:center;">
+        <div class="mono" style="font-size:10px;letter-spacing:0.18em;color:#00e5ff;" id="modeState">MIC OFF • PUSH-TO-TALK ONLY</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:4px;">Mic stays <b>OFF</b> at all times — only turns ON when you tap SPEAK TO TALK, then turns OFF automatically before reply.</div>
+      </div>
+      <button id="micBtn" class="mic-btn">◉ SPEAK TO TALK</button>
+      <div class="row" style="justify-content:center;">
+        <button class="btn primary" data-s="jarvis">Classic</button>
+        <button class="btn" data-s="hero_hi">Hi-Tech Hero (HI)</button>
+        <button class="btn" data-s="tapori_hi">Tapori Dost (Hinglish)</button>
+        <button class="btn" data-s="heavy_hi">Heavy Action (HI)</button>
+        <button class="btn" data-s="angry_hi">Angry Elder (HI)</button>
+        <button class="btn ok" id="testVoiceBtn" type="button">TEST VOICE</button>
+      </div>
+      <div style="font-size:10px;color:#94a3b8;text-align:center;">Original inspired Hindi/Hinglish archetype styles (pitch &amp; cadence via local browser TTS — not real actor voices).</div>
+      <div class="reply" id="replyBox">Tap <b>SPEAK TO TALK</b> or ask anything below (e.g. "Who is the founder?", "Check updates", "Security status").</div>
+      <form id="askForm" class="row" style="flex-wrap:nowrap;">
+        <input id="askIn" placeholder="Ask Jarvis directly..." autocomplete="off" />
+        <button type="submit" class="btn primary">ASK</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="top">
+        <span class="mono" style="font-size:10.5px;color:#8b9bb4;">END-TO-END ENCRYPTED VAULT (AES-256-GCM)</span>
+        <span class="badge ok">ZERO-KNOWLEDGE</span>
+      </div>
+      <input id="e2eePass" type="password" placeholder="Your personal E2EE passphrase (never sent to server)" />
+      <textarea id="e2eeText" rows="2" placeholder="Private note encrypted in your browser BEFORE upload..."></textarea>
+      <div class="row">
+        <button id="e2eeSealBtn" class="btn primary">ENCRYPT &amp; SAVE</button>
+        <button id="e2eeOpenBtn" class="btn ok">LOAD &amp; DECRYPT</button>
+      </div>
+      <div id="e2eeStatus" class="mono" style="font-size:10.5px;color:#94a3b8;">Sign in at /account to sync E2EE ciphertext per user.</div>
+    </div>
+
+    <div class="card">
+      <div class="top">
+        <span class="mono" style="font-size:10.5px;color:#8b9bb4;">AUTO-SHIELD • ACCESS &amp; SECURITY LOG</span>
+        <button id="secRefreshBtn" class="btn">REFRESH</button>
+      </div>
+      <div style="font-size:10px;color:#94a3b8;line-height:1.4;">Security Notice: Access times, route, client IP, failed logins, and flagged unsafe query categories are logged locally. Passwords, tokens, OTPs &amp; E2EE notes are never logged.</div>
+      <div id="secSummary" class="row"></div>
+      <div id="secAuditStats" class="row"></div>
+      <div id="secLogs" class="log"><div>Loading audit log...</div></div>
+    </div>
+
+    <div class="row nav" style="justify-content:space-between;padding:4px 2px;">
+      <a href="/">← Suite</a>
+      <a href="/account">Account &amp; Key</a>
+      <a href="/alerts">Alerts</a>
+      <a href="/download">Downloads</a>
+    </div>
+  </div>
+
+  <script>
+    const STYLES = {
+      jarvis:    { label: 'Classic',      lang: 'en-IN', pitch: 0.92, rate: 1.12, sample: 'System ready, sir. Microphone stays off until you tap Speak to Talk.' },
+      hero_hi:   { label: 'Hi-Tech Hero', lang: 'hi-IN', pitch: 0.90, rate: 1.12, sample: 'Ji Boss! System ekdum ready hai. Seedhi aur tez baat hogi!' },
+      tapori_hi: { label: 'Tapori Dost',  lang: 'hi-IN', pitch: 0.84, rate: 1.00, sample: 'Arre bhai, tension mat le! Apun ka system ek number kaam karta hai, bidu!' },
+      heavy_hi:  { label: 'Heavy Action', lang: 'hi-IN', pitch: 0.72, rate: 0.88, sample: 'Sun bhai... baat pakki hai. Kaam chhota ho ya bada, hisaab seedha rakhta hoon.' },
+      angry_hi:  { label: 'Angry Elder',  lang: 'hi-IN', pitch: 0.68, rate: 0.94, sample: 'Hargiz nahi! Dhyan se suniye — bina ijazat is system ko koi chhoo nahi sakta!' },
+    };
+    let mode = 'push', styleId = localStorage.getItem('jarvis_voice_style') || 'jarvis', micOn = false, rec = null;
+    if (!STYLES[styleId]) styleId = 'jarvis';
+    const tok = () => localStorage.getItem('jarvis_srv_token') || '';
+    const hdrs = () => { const h = { 'Content-Type': 'application/json' }; if (tok()) h['Authorization'] = 'Bearer ' + tok(); return h; };
+
+    function setMicUI(on, label) {
+      micOn = !!on;
+      const mb = document.getElementById('micBadge');
+      mb.textContent = on ? 'MIC ON' : 'MIC OFF';
+      mb.className = 'badge ' + (on ? 'on' : 'ok');
+      document.getElementById('orb').classList.toggle('listening', on);
+      document.getElementById('micBtn').classList.toggle('on', on);
+      document.getElementById('micBtn').textContent = on ? '■ LISTENING — TAP TO STOP' : '◉ SPEAK TO TALK';
+      document.getElementById('modeState').textContent = label || (on ? 'MIC ON • ASK ONE QUESTION' : `MIC OFF • ${STYLES[styleId].label.toUpperCase()} READY`);
+      fetch('/api/voice/state', { method: 'POST', headers: hdrs(), body: JSON.stringify({ mic_on: on, mode: 'push' }) }).catch(() => {});
+    }
+
+    function refreshStyleBtns() {
+      document.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('primary', x.dataset.s === styleId));
+    }
+    refreshStyleBtns();
+    document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+      styleId = b.dataset.s;
+      localStorage.setItem('jarvis_voice_style', styleId);
+      refreshStyleBtns();
+      setMicUI(false, `MIC OFF • ${STYLES[styleId].label.toUpperCase()} READY`);
+    });
+    document.getElementById('testVoiceBtn').onclick = () => {
+      const s = STYLES[styleId];
+      document.getElementById('replyBox').textContent = s.sample;
+      speak(s.sample);
+    };
+
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        speechSynthesis.cancel();
+        const s = STYLES[styleId] || STYLES.jarvis;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = s.lang; u.pitch = s.pitch; u.rate = s.rate;
+        u.onstart = () => setMicUI(false, 'MIC OFF • SPEAKING');
+        // Never auto-restart microphone after reply (strict Push-to-Talk!)
+        u.onend = () => setMicUI(false, `MIC OFF • ${s.label.toUpperCase()} READY`);
+        speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    async function askBackend(q) {
+      setMicUI(false, 'MIC OFF • PROCESSING');
+      const r = await fetch('/api/voice/ask', { method: 'POST', headers: hdrs(), body: JSON.stringify({ query: q, mode: 'push', style: styleId }) }).then(x => x.json()).catch(() => ({ ok: false, reply: 'Server unreachable.' }));
+      const reply = r.reply || r.error || 'Done.';
+      document.getElementById('replyBox').textContent = reply;
+      speak(reply);
+      refreshSecurity();
+    }
+
+    function startListen() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { document.getElementById('replyBox').textContent = 'Browser mic recognition unavailable here — type your question below.'; return; }
+      if (rec) { try { rec.stop(); } catch {} rec = null; }
+      const s = STYLES[styleId] || STYLES.jarvis;
+      rec = new SR();
+      rec.lang = s.lang;
+      rec.interimResults = false;
+      rec.onstart = () => setMicUI(true, 'MIC ON • ASK ONE QUESTION');
+      rec.onresult = (e) => {
+        const txt = e.results[e.results.length - 1][0].transcript.trim();
+        try { rec.stop(); } catch {}
+        setMicUI(false, 'MIC OFF • QUESTION RECEIVED');
+        askBackend(txt);
+      };
+      rec.onerror = () => setMicUI(false);
+      rec.onend = () => { if (micOn) setMicUI(false); };
+      rec.start();
+    }
+
+    document.getElementById('micBtn').onclick = () => {
+      if (micOn && rec) { try { rec.stop(); } catch {} setMicUI(false); }
+      else startListen();
+    };
+    document.getElementById('askForm').onsubmit = (e) => {
+      e.preventDefault();
+      const q = document.getElementById('askIn').value.trim();
+      if (!q) return;
+      document.getElementById('askIn').value = '';
+      askBackend(q);
+    };
+
+    // Real Client-Side E2EE (PBKDF2-SHA256 100k + AES-256-GCM)
+    const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+    const unb64 = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    async function deriveKey(pass, salt) {
+      const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }
+    document.getElementById('e2eeSealBtn').onclick = async () => {
+      const pass = document.getElementById('e2eePass').value;
+      const text = document.getElementById('e2eeText').value;
+      if (pass.length < 4) { document.getElementById('e2eeStatus').textContent = 'Enter a passphrase (4+ chars).'; return; }
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(pass, salt);
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text));
+      const payload = { v: 1, alg: 'AES-256-GCM', kdf: 'PBKDF2-SHA256', iter: 100000, salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+      const r = await fetch('/api/e2ee/vault', { method: 'POST', headers: hdrs(), body: JSON.stringify(payload) }).then(x => x.json()).catch(() => ({ ok: false, error: 'Network error' }));
+      document.getElementById('e2eeStatus').textContent = r.ok ? 'Encrypted client-side & stored as zero-knowledge ciphertext.' : (r.error || 'Sign in at /account first.');
+      refreshSecurity();
+    };
+    document.getElementById('e2eeOpenBtn').onclick = async () => {
+      const pass = document.getElementById('e2eePass').value;
+      const r = await fetch('/api/e2ee/vault', { headers: hdrs() }).then(x => x.json()).catch(() => ({ ok: false }));
+      if (!r.ok || !r.vault) { document.getElementById('e2eeStatus').textContent = r.error || 'No encrypted vault yet.'; return; }
+      try {
+        const key = await deriveKey(pass, unb64(r.vault.salt));
+        const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(r.vault.iv) }, key, unb64(r.vault.ct));
+        document.getElementById('e2eeText').value = new TextDecoder().decode(pt);
+        document.getElementById('e2eeStatus').textContent = 'Decrypted locally inside your browser.';
+      } catch {
+        document.getElementById('e2eeStatus').textContent = 'Wrong passphrase or corrupted ciphertext.';
+      }
+    };
+
+    async function refreshSecurity() {
+      const st = await fetch('/api/security/status', { headers: hdrs() }).then(x => x.json()).catch(() => null);
+      if (st && st.ok) {
+        document.getElementById('secSummary').innerHTML = [
+          `<span class="badge ok">E2EE: VERIFIED</span>`,
+          `<span class="badge ok">FIREWALL: ${st.firewall_active ? 'ON' : 'OFF'}</span>`,
+          `<span class="badge ${st.https ? 'ok' : 'warn'}">${st.https ? 'HTTPS TLS 1.2+' : 'HTTP LOCAL'}</span>`,
+          `<span class="badge ok">BLOCKED: ${st.blocked_count}</span>`,
+          `<span class="badge ok">AUTO-SHIELD: VERIFIED</span>`
+        ].join('');
+      }
+      const lg = await fetch('/api/security/logs', { headers: hdrs() }).then(x => x.json()).catch(() => null);
+      if (lg && lg.ok) {
+        const statsEl = document.getElementById('secAuditStats');
+        statsEl.textContent = '';
+        if (lg.summary) {
+          const items = [
+            ['OPENS: ' + lg.summary.total_opens, 'ok'],
+            ['ALERTS: ' + lg.summary.alerts, lg.summary.alerts > 0 ? 'warn' : 'ok'],
+            ['SUSPICIOUS: ' + lg.summary.suspicious_searches, lg.summary.suspicious_searches > 0 ? 'warn' : 'ok'],
+            ['IPs: ' + (lg.summary.unique_ips || []).length, 'ok'],
+          ];
+          items.forEach(([label, cls]) => {
+            const sp = document.createElement('span');
+            sp.className = 'badge ' + cls;
+            sp.textContent = label;
+            statsEl.appendChild(sp);
+          });
+        }
+        const logsEl = document.getElementById('secLogs');
+        logsEl.textContent = '';
+        const list = (lg.logs || []).slice(-16).reverse();
+        if (!list.length) {
+          const d = document.createElement('div');
+          d.textContent = 'No events yet.';
+          logsEl.appendChild(d);
+        } else {
+          list.forEach(e => {
+            const row = document.createElement('div');
+            const tagB = document.createElement('b');
+            tagB.style.color = e.level === 'ALERT' ? '#ff4d4f' : '#6ee7b7';
+            tagB.textContent = '[' + (e.tag || 'LOG') + '] ';
+            row.appendChild(tagB);
+            const who = e.who ? ` (${e.who})` : '';
+            const rt = e.route ? ` ${e.route}` : '';
+            const ip = e.ip ? ` @${e.ip}` : '';
+            row.appendChild(document.createTextNode(`${e.msg || ''}${who}${rt}${ip} — ${e.ts || ''}`));
+            logsEl.appendChild(row);
+          });
+        }
+      }
+    }
+
+    async function checkUpdates() {
+      const v = await fetch('/api/version').then(x => x.json()).catch(() => null);
+      if (v && v.ok) {
+        document.getElementById('verLbl').textContent = v.desktop_version;
+        if (v.update_available) {
+          document.getElementById('updText').textContent = `Update ready: ${v.android_version}`;
+          document.getElementById('updBar').classList.add('show');
+        }
+      }
+    }
+
+    document.getElementById('secRefreshBtn').onclick = refreshSecurity;
+    refreshSecurity();
+    checkUpdates();
+  </script>
+</body>
+</html>

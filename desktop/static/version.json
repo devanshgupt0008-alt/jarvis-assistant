@@ -1,0 +1,29 @@
+{
+  "desktop_version": "13.4-PERKEY",
+  "android_version": "5.9.4-PERKEY",
+  "android_version_code": 20,
+  "update_available": false,
+  "released_at": "2026-12-24",
+  "founder": "Devansh Gupta",
+  "github_profile": "https://github.com/devanshgupt0008-alt",
+  "signer_sha256": "63c8bd2f6072cbda741f9b73774ceb6715338a2364308a9f6a7e32e2903d4a82",
+  "download_url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/downloads/JARVIS-AI-v5.9.4-PerKey-Android16.apk",
+  "downloads": [
+    {
+      "name": "J.A.R.V.I.S. Android APK (v5.9.4-PERKEY)",
+      "file": "JARVIS-AI-v5.9.4-PerKey-Android16.apk",
+      "size_label": "296,027 bytes",
+      "sha256": "c9f04ba455043d3e99e011661461204387d23852a10d0c83f0cf53d71d801cde",
+      "url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/downloads/JARVIS-AI-v5.9.4-PerKey-Android16.apk",
+      "notes": "Compulsory unique per-user Personal Access Key gate (every user creates their own key), 2nd-phone alert setup guide, plus all v5.9.3 audit logging, GitHub HTTPS hardening, safe badges, PTT-only mic, and 4 Hindi/Hinglish voice styles."
+    },
+    {
+      "name": "J.A.R.V.I.S. Desktop HTTPS Server (v13.4-PERKEY)",
+      "file": "JARVIS-Stark-Edition-HTTPS-v13.4.zip",
+      "size_label": "569,186 bytes",
+      "sha256": "2aeaca2c54f94d9d4b737ee30ff40567c05d9572662371f425e9e1f09d8698a8",
+      "url": "https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/downloads/JARVIS-Stark-Edition-HTTPS-v13.4.zip",
+      "notes": "Enforces compulsory unique per-user Personal Keys (no shared key; duplicates rejected HTTP 409), key rotation & key sign-in, async HTTPS second-phone alert webhook (--alert-webhook), and mobile /alerts Owner Alert Feed."
+    }
+  ]
+}

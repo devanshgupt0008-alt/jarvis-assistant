@@ -1,0 +1,2 @@
+# Optional: enhances cross-platform CPU, RAM, and battery telemetry on Windows/macOS/Linux
+psutil>=5.9.0

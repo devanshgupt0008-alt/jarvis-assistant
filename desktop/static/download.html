@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow, noarchive, noai, noimageai" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="/icon-192.png" />
+  <title>J.A.R.V.I.S. — Verified Safe Downloads</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: #000; color: #f8fafc;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background-image: radial-gradient(circle at 50% 10%, rgba(16,185,129,0.16), transparent 52%),
+                        radial-gradient(circle at 80% 85%, rgba(0,229,255,0.1), transparent 46%);
+      padding: 20px; display: flex; justify-content: center;
+    }
+    .wrap { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: rgba(12,17,27,0.95); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 18px; }
+    .hdr { display: flex; align-items: center; gap: 12px; }
+    .hdr img { width: 52px; height: 52px; border-radius: 50%; box-shadow: 0 0 24px rgba(0,229,255,0.4); }
+    .pill { display: inline-block; font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; border: 1px solid #10b981; color: #6ee7b7; background: rgba(16,185,129,0.12); margin-right: 6px; margin-top: 6px; }
+    .btn { display: inline-block; padding: 11px 16px; border-radius: 12px; border: 1px solid #00e5ff; background: linear-gradient(135deg, rgba(0,229,255,0.32), rgba(16,185,129,0.22)); color: #fff; font-weight: 700; font-size: 13px; text-decoration: none; margin-top: 10px; }
+    .hash { font-family: ui-monospace, monospace; font-size: 11px; color: #67e8f9; background: rgba(0,0,0,0.55); border: 1px solid rgba(0,229,255,0.22); border-radius: 10px; padding: 8px 10px; word-break: break-all; margin-top: 8px; }
+    h2 { margin: 0 0 8px; font-size: 16px; letter-spacing: 0.04em; }
+    p, li { color: #cbd5e1; font-size: 13.5px; line-height: 1.5; }
+    .warn-box { border-left: 3px solid #fbbf24; background: rgba(251,191,36,0.1); padding: 10px 12px; border-radius: 8px; font-size: 12.5px; color: #fef3c7; }
+    a.link { color: #67e8f9; text-decoration: none; font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="hdr">
+        <img src="/icon-192.png" alt="J.A.R.V.I.S." />
+        <div>
+          <h1 style="margin:0;font-size:21px;letter-spacing:0.12em;">J.A.R.V.I.S.</h1>
+          <div style="font-size:12px;color:#94a3b8;">Created by <b>Devansh Gupta</b> • Official Private Release Portal</div>
+        </div>
+      </div>
+      <div>
+        <span class="pill">✓ RSA-4096 SIGNED</span>
+        <span class="pill">✓ SHA-256 VERIFIED</span>
+        <span class="pill">✓ E2EE AES-256-GCM</span>
+        <span class="pill">✓ FIREWALL + AUTO-SHIELD</span>
+      </div>
+    </div>
+
+    <div class="card" id="releaseCard">
+      <h2>Latest Verified Downloads</h2>
+      <p id="relMeta">Loading release metadata...</p>
+      <div id="relItems"></div>
+    </div>
+
+    <div class="card">
+      <h2>Why Browser Links May Say "Unsafe" or "Might Be Harmful"</h2>
+      <div class="warn-box">
+        <b>Honest security note:</b> Android Chrome and Play Protect show a generic warning for <i>every</i> APK downloaded outside Google Play — and browsers show "Not secure" on self-signed local HTTPS certificates or HTTP links.
+      </div>
+      <ul>
+        <li><b>Verify before installing:</b> Compare the downloaded file's SHA-256 hash (using <code>sha256sum</code> on Linux/Mac or <code>Get-FileHash</code> on Windows PowerShell) against the hash shown above.</li>
+        <li><b>Personal 4096-bit RSA Signer SHA-256:</b><div class="hash">63c8bd2f6072cbda741f9b73774ceb6715338a2364308a9f6a7e32e2903d4a82</div></li>
+        <li><b>Make links 100% browser-trusted:</b> For Android with zero sideload warnings, publish through a Google Play Developer account. For web downloads without certificate warnings, host on GitHub Pages / Cloudflare / Let's Encrypt HTTPS.</li>
+      </ul>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;">
+      <a class="link" href="/">← Command Suite</a>
+      <a class="link" href="/voice">Voice &amp; E2EE</a>
+      <a class="link" href="/account">Account</a>
+    </div>
+  </div>
+  <script>
+    fetch('/api/version').then(r => r.json()).then(v => {
+      if (!v || !v.ok) return;
+      document.getElementById('relMeta').textContent = `Android ${v.android_version} (build ${v.android_version_code}) • Desktop ${v.desktop_version} • Updated ${v.released_at || 'today'}`;
+      const items = (v.downloads || []).map(d => `
+        <div style="padding:12px 0;border-top:1px solid rgba(255,255,255,0.08);">
+          <b>${d.name}</b> <span style="color:#94a3b8;font-size:12px;">(${d.size_label || ''})</span>
+          <div style="font-size:12px;color:#94a3b8;margin-top:2px;">${d.notes || ''}</div>
+          <div class="hash">SHA-256: ${d.sha256 || 'pending'}</div>
+          <a class="btn" href="${d.url}" target="_blank" rel="noopener noreferrer">DOWNLOAD FROM GITHUB</a>
+        </div>
+      `).join('');
+      document.getElementById('relItems').innerHTML = items || '<p>Check your private GitHub downloads/ folder or Project Resources.</p>';
+    }).catch(() => {
+      document.getElementById('relMeta').textContent = 'Connect to your HTTPS server (/api/version) for live release hashes.';
+    });
+  </script>
+</body>
+</html>

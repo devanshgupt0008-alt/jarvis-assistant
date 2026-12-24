@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow, noarchive, noai, noimageai" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="/icon-192.png" />
+  <title>J.A.R.V.I.S. — Owner Mobile Security Alerts</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: #000; color: #f8fafc;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background-image: radial-gradient(circle at 50% 10%, rgba(255,77,79,0.16), transparent 48%),
+                        radial-gradient(circle at 80% 85%, rgba(0,229,255,0.1), transparent 45%);
+      padding: 16px; display: flex; justify-content: center;
+    }
+    .wrap { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: rgba(12,17,27,0.95); border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 9px; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mono { font-family: ui-monospace, Menlo, monospace; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .badge { font-family: ui-monospace, monospace; font-size: 10px; font-weight: 700; padding: 4px 9px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.05); color: #cbd5e1; }
+    .badge.ok { border-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,0.12); }
+    .badge.bad { border-color: #ff4d4f; color: #fecaca; background: rgba(255,77,79,0.16); }
+    .badge.warn { border-color: #fbbf24; color: #fde68a; background: rgba(251,191,36,0.12); }
+    input { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05); color: #fff; font-size: 13px; }
+    .btn { padding: 8px 12px; border-radius: 10px; border: 1px solid #00e5ff; background: rgba(0,229,255,0.18); color: #fff; font-weight: 700; font-size: 11.5px; cursor: pointer; }
+    .item { padding: 8px 10px; border-radius: 10px; background: rgba(255,77,79,0.09); border-left: 3px solid #ff4d4f; font-family: ui-monospace, monospace; font-size: 11px; line-height: 1.4; }
+    .item.safe { background: rgba(16,185,129,0.08); border-left-color: #10b981; }
+    a { color: #67e8f9; font-size: 11.5px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="top">
+        <div>
+          <b style="letter-spacing:0.12em;font-size:16px;">🛡 OWNER ALERT FEED</b>
+          <div class="mono" style="font-size:10px;color:#94a3b8;">Auto-refresh every 5s • Non-secret security alerts</div>
+        </div>
+        <span class="badge ok" id="liveBadge">LIVE</span>
+      </div>
+      <div class="row">
+        <input id="ownerKeyIn" type="password" placeholder="Optional Owner Alert Key (if set on server)" style="flex:1;" />
+        <button id="refreshBtn" class="btn" type="button">REFRESH</button>
+      </div>
+      <div id="statsRow" class="row"></div>
+    </div>
+
+    <div class="card">
+      <div class="mono" style="font-size:10.5px;color:#94a3b8;">RECENT SECURITY ALERTS (WHO • ROUTE • IP • TIME)</div>
+      <div id="alertList" style="display:flex;flex-direction:column;gap:6px;"><div class="mono" style="font-size:11px;color:#94a3b8;">Checking alerts...</div></div>
+    </div>
+
+    <div class="card" style="font-size:11px;color:#94a3b8;line-height:1.45;">
+      <b style="color:#e2e8f0;">Instant push alerts to your 2nd phone (e.g. ntfy app):</b><br/>
+      Start server with:<br/>
+      <code style="color:#6ee7b7;">--alert-webhook https://ntfy.sh/YOUR-PRIVATE-TOPIC</code><br/>
+      Only alert category, user label, route, IP &amp; timestamp are sent — never passwords, personal keys, OTPs, tokens, or raw queries.
+    </div>
+
+    <div class="row" style="justify-content:space-between;">
+      <a href="/voice">← Voice</a>
+      <a href="/account">Account &amp; Key</a>
+      <a href="/download">Downloads</a>
+    </div>
+  </div>
+  <script>
+    const keyStore = 'jarvis_owner_alert_key';
+    const keyIn = document.getElementById('ownerKeyIn');
+    keyIn.value = localStorage.getItem(keyStore) || '';
+
+    async function loadAlerts() {
+      const h = {};
+      const ok = keyIn.value.trim();
+      if (ok) { h['X-Owner-Alert-Key'] = ok; localStorage.setItem(keyStore, ok); }
+      const tok = localStorage.getItem('jarvis_srv_token') || '';
+      if (tok) h['Authorization'] = 'Bearer ' + tok;
+      const badge = document.getElementById('liveBadge');
+      try {
+        const r = await fetch('/api/security/alerts', { headers: h });
+        const d = await r.json();
+        if (!r.ok || !d.ok) {
+          badge.className = 'badge bad'; badge.textContent = 'LOCKED';
+          const list = document.getElementById('alertList'); list.textContent = '';
+          const msg = document.createElement('div'); msg.className = 'item';
+          msg.textContent = d.error || 'Enter Owner Alert Key or sign in at /account.';
+          list.appendChild(msg);
+          return;
+        }
+        badge.className = 'badge ok'; badge.textContent = 'LIVE';
+        const sr = document.getElementById('statsRow'); sr.textContent = '';
+        const s = d.summary || {};
+        [['ALERTS: ' + (s.alerts || 0), s.alerts ? 'bad' : 'ok'],
+         ['SUSPICIOUS: ' + (s.suspicious_searches || 0), s.suspicious_searches ? 'warn' : 'ok'],
+         ['OPENS: ' + (s.total_opens || 0), 'ok'],
+         ['IPs: ' + ((s.unique_ips || []).length), 'ok']].forEach(([txt, cls]) => {
+          const sp = document.createElement('span'); sp.className = 'badge ' + cls; sp.textContent = txt; sr.appendChild(sp);
+        });
+        const list = document.getElementById('alertList'); list.textContent = '';
+        const items = (d.alerts || []).slice().reverse();
+        if (!items.length) {
+          const okDiv = document.createElement('div'); okDiv.className = 'item safe';
+          okDiv.textContent = 'All clear — zero security alerts recorded.';
+          list.appendChild(okDiv);
+          return;
+        }
+        items.forEach(e => {
+          const row = document.createElement('div'); row.className = 'item';
+          const b = document.createElement('b'); b.textContent = '[' + (e.tag || 'ALERT') + '] ';
+          row.appendChild(b);
+          row.appendChild(document.createTextNode(`${e.msg || ''} | who=${e.who || 'guest'} | ${e.route || '/'} | @${e.ip || '?'} | ${e.ts || ''}`));
+          list.appendChild(row);
+        });
+      } catch {
+        badge.className = 'badge warn'; badge.textContent = 'OFFLINE';
+      }
+    }
+    document.getElementById('refreshBtn').onclick = loadAlerts;
+    loadAlerts();
+    setInterval(loadAlerts, 5000);
+  </script>
+</body>
+</html>

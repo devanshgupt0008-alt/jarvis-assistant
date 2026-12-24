@@ -1,0 +1,3165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. — Original Stark Edition</title>
+  <meta name="theme-color" content="#00e5ff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%23030712%27 stroke=%27%2300e5ff%27 stroke-width=%273%27/%3E%3Cpolygon points=%2716,8 23,21 9,21%27 fill=%27none%27 stroke=%27%23e2f4ff%27 stroke-width=%272%27/%3E%3C/svg%3E" />
+  <meta name="description" content="Tony Stark inspired interactive J.A.R.V.I.S. HUD, Arc Reactor 3D core, voice assistant, global tactical radar, armor workshop, and mission control suite." />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Theme tokens scoped to .jarvis-shell (never overriding :root) */
+    .jarvis-shell {
+      --bg-void: #030712;
+      --bg-deep: #060d1b;
+      --bg-panel: rgba(8, 18, 36, 0.78);
+      --bg-panel-strong: rgba(7, 15, 30, 0.94);
+      --bg-chip: rgba(14, 34, 64, 0.65);
+      --bg-canvas: rgba(2, 8, 22, 0.42);
+      --text-main: #e2f4ff;
+      --text-dim: #7ea8c7;
+      --accent: #00e5ff;
+      --accent-rgb: 0, 229, 255;
+      --accent-2: #38bdf8;
+      --accent-2-rgb: 56, 189, 248;
+      --accent-warm: #f59e0b;
+      --accent-warm-rgb: 245, 158, 11;
+      --danger: #ff4d4f;
+      --danger-rgb: 255, 77, 79;
+      --ok: #10b981;
+      --line: rgba(var(--accent-rgb), 0.24);
+      --line-strong: rgba(var(--accent-rgb), 0.56);
+      --glow: 0 0 24px rgba(var(--accent-rgb), 0.22);
+      --font-hud: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+      background:
+        radial-gradient(circle at 50% 18%, rgba(var(--accent-rgb), 0.13), transparent 46%),
+        radial-gradient(circle at 86% 82%, rgba(var(--accent-2-rgb), 0.08), transparent 42%),
+        linear-gradient(180deg, var(--bg-void) 0%, var(--bg-deep) 55%, #02050c 100%);
+      color: var(--text-main);
+      font-family: var(--font-hud);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .jarvis-shell.theme-mk85 {
+      --bg-void: #0f0704;
+      --bg-deep: #180b06;
+      --bg-panel: rgba(29, 13, 8, 0.8);
+      --bg-panel-strong: rgba(24, 10, 6, 0.95);
+      --bg-chip: rgba(58, 24, 12, 0.65);
+      --text-main: #fff4e0;
+      --text-dim: #cfa67e;
+      --accent: #fbbf24;
+      --accent-rgb: 251, 191, 36;
+      --accent-2: #ef4444;
+      --accent-2-rgb: 239, 68, 68;
+      --accent-warm: #38bdf8;
+      --accent-warm-rgb: 56, 189, 248;
+      background:
+        radial-gradient(circle at 50% 16%, rgba(251, 191, 36, 0.16), transparent 46%),
+        radial-gradient(circle at 84% 80%, rgba(220, 38, 38, 0.14), transparent 45%),
+        linear-gradient(180deg, #0f0604 0%, #190906 58%, #090302 100%);
+    }
+
+    .jarvis-shell.theme-hulkbuster {
+      --bg-void: #0c0406;
+      --bg-deep: #16070a;
+      --bg-panel: rgba(28, 9, 14, 0.82);
+      --bg-panel-strong: rgba(22, 6, 10, 0.95);
+      --bg-chip: rgba(62, 16, 24, 0.65);
+      --text-main: #ffe7e7;
+      --text-dim: #d08c92;
+      --accent: #ff4d4f;
+      --accent-rgb: 255, 77, 79;
+      --accent-2: #f59e0b;
+      --accent-2-rgb: 245, 158, 11;
+      --accent-warm: #fbbf24;
+      --accent-warm-rgb: 251, 191, 36;
+      background:
+        radial-gradient(circle at 50% 16%, rgba(255, 77, 79, 0.16), transparent 46%),
+        radial-gradient(circle at 18% 82%, rgba(245, 158, 11, 0.1), transparent 42%),
+        linear-gradient(180deg, #0c0305 0%, #17060a 56%, #070204 100%);
+    }
+
+    .jarvis-shell.theme-stealth {
+      --bg-void: #020a08;
+      --bg-deep: #041310;
+      --bg-panel: rgba(6, 24, 20, 0.8);
+      --bg-panel-strong: rgba(4, 18, 15, 0.95);
+      --bg-chip: rgba(12, 46, 38, 0.65);
+      --text-main: #e2fff6;
+      --text-dim: #73b4a0;
+      --accent: #10b981;
+      --accent-rgb: 16, 185, 129;
+      --accent-2: #34d399;
+      --accent-2-rgb: 52, 211, 153;
+      --accent-warm: #38bdf8;
+      --accent-warm-rgb: 56, 189, 248;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(16, 185, 129, 0.14), transparent 46%),
+        linear-gradient(180deg, #020a08 0%, #041511 58%, #010605 100%);
+    }
+
+    .jarvis-shell.theme-lab {
+      --bg-void: #eef4fa;
+      --bg-deep: #e2ecf6;
+      --bg-panel: rgba(255, 255, 255, 0.86);
+      --bg-panel-strong: rgba(255, 255, 255, 0.96);
+      --bg-chip: rgba(219, 234, 254, 0.85);
+      --bg-canvas: rgba(224, 242, 254, 0.58);
+      --text-main: #0f172a;
+      --text-dim: #475569;
+      --accent: #0284c7;
+      --accent-rgb: 2, 132, 199;
+      --accent-2: #0ea5e9;
+      --accent-2-rgb: 14, 165, 233;
+      --accent-warm: #d97706;
+      --accent-warm-rgb: 217, 119, 6;
+      --line: rgba(2, 132, 199, 0.28);
+      --line-strong: rgba(2, 132, 199, 0.65);
+      --glow: 0 8px 24px rgba(2, 132, 199, 0.12);
+      background:
+        radial-gradient(circle at 50% 14%, rgba(14, 165, 233, 0.14), transparent 48%),
+        linear-gradient(180deg, #f5f9fd 0%, #e7f0f9 60%, #dce8f5 100%);
+    }
+
+    .jarvis-shell.alert-flash {
+      animation: alertPulse 0.45s ease-in-out 3;
+    }
+
+    @keyframes alertPulse {
+      0%, 100% { box-shadow: inset 0 0 0 rgba(255, 77, 79, 0); }
+      50% { box-shadow: inset 0 0 90px rgba(255, 77, 79, 0.55); }
+    }
+
+    .hud-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      position: relative;
+      border-radius: 10px;
+    }
+
+    .hud-panel::before,
+    .hud-panel::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      border-color: var(--accent);
+      opacity: 0.72;
+    }
+
+    .hud-panel::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid var(--accent);
+      border-left: 2px solid var(--accent);
+      border-top-left-radius: 10px;
+    }
+
+    .hud-panel::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid var(--accent);
+      border-right: 2px solid var(--accent);
+      border-bottom-right-radius: 10px;
+    }
+
+    .scanline-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(var(--accent-rgb), 0.018) 0px,
+        rgba(var(--accent-rgb), 0.018) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.55;
+    }
+
+    .theme-lab .scanline-overlay {
+      opacity: 0.16;
+    }
+
+    .hud-mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-title {
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .hud-btn {
+      border: 1px solid var(--line);
+      background: var(--bg-chip);
+      color: var(--text-main);
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+    }
+
+    .hud-btn:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.28);
+    }
+
+    .hud-btn:active {
+      transform: translateY(1px);
+    }
+
+    .hud-btn-primary {
+      border: 1px solid var(--accent);
+      background: rgba(var(--accent-rgb), 0.16);
+      color: var(--text-main);
+      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.2);
+    }
+
+    .hud-btn-primary:hover {
+      background: rgba(var(--accent-rgb), 0.28);
+    }
+
+    .hud-tab-active {
+      border-color: var(--accent) !important;
+      background: rgba(var(--accent-rgb), 0.18) !important;
+      color: var(--accent) !important;
+      box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.22);
+    }
+
+    .hud-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(var(--accent-rgb), 0.2);
+      outline: none;
+    }
+
+    .hud-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.75);
+      cursor: pointer;
+      border: 2px solid var(--bg-void);
+    }
+
+    .suit-zone {
+      cursor: pointer;
+      transition: opacity 0.2s ease, stroke-width 0.2s ease, filter 0.2s ease;
+    }
+
+    .suit-zone:hover {
+      filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), 0.9));
+      opacity: 1 !important;
+    }
+
+    .suit-zone.selected {
+      stroke-width: 2.6;
+      filter: drop-shadow(0 0 10px rgba(var(--accent-rgb), 0.95));
+    }
+
+    .scroll-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .scroll-thin::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .scroll-thin::-webkit-scrollbar-thumb {
+      background: rgba(var(--accent-rgb), 0.35);
+      border-radius: 999px;
+    }
+
+    .spin-slow {
+      animation: spinSlow 24s linear infinite;
+      transform-origin: center;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .pulse-dot {
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .boot-progress {
+      transition: width 0.2s ease;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+      animation: fadeSlide 0.22s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hud-input {
+      background: rgba(var(--accent-rgb), 0.06);
+      border: 1px solid var(--line);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .hud-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.18);
+    }
+    .hud-input::placeholder {
+      color: var(--text-dim);
+      opacity: 0.8;
+    }
+
+    .hud-track { background: rgba(var(--accent-rgb), 0.16); }
+    .hud-badge-ok { background: rgba(16, 185, 129, 0.18); }
+    .hud-badge-warn { background: rgba(245, 158, 11, 0.18); }
+    .hud-log-row { border-color: rgba(var(--accent-rgb), 0.14); }
+
+    .helmet-arc {
+      position: fixed;
+      top: 50%;
+      width: 140px;
+      height: 520px;
+      transform: translateY(-50%);
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0.22;
+    }
+    .helmet-arc.left { left: -56px; }
+    .helmet-arc.right { right: -56px; }
+    @media (max-width: 1024px) {
+      .helmet-arc { display: none; }
+    }
+    .hud-modal-backdrop {
+      background: rgba(2, 6, 18, 0.78);
+      backdrop-filter: blur(8px);
+    }
+    .compass-tape {
+      letter-spacing: 0.22em;
+      mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    }
+    .toast-bar {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="m-0 p-0">
+  <div id="jarvisRoot" class="jarvis-shell theme-mk7 relative flex flex-col">
+    <div class="scanline-overlay" aria-hidden="true"></div>
+    <svg class="helmet-arc left" viewBox="0 0 140 520" aria-hidden="true">
+      <path d="M120 18 C20 120 20 400 120 502" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="14 8" />
+      <path d="M132 70 C58 155 58 365 132 450" fill="none" stroke="var(--accent)" stroke-width="1" />
+      <line x1="42" y1="260" x2="72" y2="260" stroke="var(--accent)" stroke-width="2" />
+    </svg>
+    <svg class="helmet-arc right" viewBox="0 0 140 520" aria-hidden="true">
+      <path d="M20 18 C120 120 120 400 20 502" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="14 8" />
+      <path d="M8 70 C82 155 82 365 8 450" fill="none" stroke="var(--accent)" stroke-width="1" />
+      <line x1="68" y1="260" x2="98" y2="260" stroke="var(--accent)" stroke-width="2" />
+    </svg>
+
+    <!-- Cinematic Fast Boot Overlay -->
+    <div id="bootOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: radial-gradient(circle at center, rgba(0,229,255,0.14), #020612 72%);">
+      <div class="max-w-md w-full text-center space-y-5">
+        <div class="relative w-36 h-36 mx-auto flex items-center justify-center">
+          <svg viewBox="0 0 120 120" class="w-full h-full spin-slow" aria-hidden="true">
+            <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(0,229,255,0.28)" stroke-width="1.5" stroke-dasharray="10 6" />
+            <circle cx="60" cy="60" r="44" fill="none" stroke="#00e5ff" stroke-width="2" stroke-dasharray="36 16" />
+            <circle cx="60" cy="60" r="30" fill="none" stroke="rgba(56,189,248,0.8)" stroke-width="1.5" />
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="w-12 h-12 rounded-full border-2 border-[#00e5ff] flex items-center justify-center" style="box-shadow: 0 0 28px rgba(0,229,255,0.65), inset 0 0 16px rgba(0,229,255,0.5);">
+              <span class="hud-mono text-xs font-bold tracking-widest text-[#e2f4ff]">STARK</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="hud-mono text-xs tracking-[0.35em] text-[#00e5ff]">STARK INDUSTRIES OS v8.5</div>
+          <h2 class="mt-1 text-2xl font-bold tracking-[0.22em] text-[#e2f4ff]">J.A.R.V.I.S.</h2>
+          <p id="bootStatus" class="mt-2 hud-mono text-xs text-[#7ea8c7]">Initializing Arc Reactor harmonics...</p>
+        </div>
+        <div class="w-full h-1.5 rounded-full overflow-hidden bg-slate-800/80 border border-[#00e5ff]/30">
+          <div id="bootBar" class="boot-progress h-full bg-[#00e5ff]" style="width: 12%; box-shadow: 0 0 12px #00e5ff;"></div>
+        </div>
+        <button id="bootSkipBtn" type="button" class="hud-btn hud-btn-primary hud-mono text-xs px-5 py-2 rounded-md tracking-[0.2em] cursor-pointer">
+          INITIALIZE &amp; ENGAGE
+        </button>
+      </div>
+    </div>
+
+    <!-- Top Command Header -->
+    <header class="sticky top-0 z-30 border-b border-[var(--line)]" style="background: var(--bg-panel-strong); backdrop-filter: blur(12px);">
+      <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <!-- Brand & Live Suit Status -->
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="brandResetBtn" type="button" class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer border border-[var(--accent)]" style="background: radial-gradient(circle, rgba(var(--accent-rgb),0.4), transparent 72%); box-shadow: 0 0 16px rgba(var(--accent-rgb),0.4);" aria-label="Return to Core HUD">
+            <span class="w-3.5 h-3.5 rounded-full bg-[var(--accent)]" style="box-shadow: 0 0 10px var(--accent);"></span>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-bold hud-title text-[var(--text-main)] truncate">J.A.R.V.I.S.</h1>
+              <span id="headerSuitBadge" class="hud-mono text-xs px-2 py-0.5 rounded border border-[var(--line-strong)] text-[var(--accent)] hidden sm:inline-block">MARK VII</span>
+              <span id="runtimeModeBadge" class="hud-mono text-xs px-2 py-0.5 rounded border border-[var(--line)] text-[var(--text-dim)] hidden md:inline-block">PORTABLE</span>
+            </div>
+            <div class="flex items-center gap-2 hud-mono text-xs text-[var(--text-dim)]">
+              <span class="inline-block w-2 h-2 rounded-full bg-[var(--ok)] pulse-dot"></span>
+              <span id="headerStatusText">ONLINE // 98% CORE</span>
+              <span class="hidden md:inline">•</span>
+              <span id="liveClock" class="hidden md:inline">00:00:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls: Theme Switcher, Audio, Voice, Mic -->
+        <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scroll-thin max-w-full">
+          <div class="flex items-center gap-1 rounded-md p-0.5 border border-[var(--line)]" style="background: rgba(var(--accent-rgb),0.05);" role="group" aria-label="Suit Theme Protocols">
+            <button type="button" data-theme="mk7" class="theme-pill hud-mono text-xs px-2 py-1 rounded cursor-pointer hud-tab-active" title="Mark VII Cyan Hologram">MK7</button>
+            <button type="button" data-theme="mk85" class="theme-pill hud-mono text-xs px-2 py-1 rounded cursor-pointer text-[var(--text-dim)]" title="Mark LXXXV Gold-Titanium">MK85</button>
+            <button type="button" data-theme="hulkbuster" class="theme-pill hud-mono text-xs px-2 py-1 rounded cursor-pointer text-[var(--text-dim)]" title="Hulkbuster Alert Crimson">CMBT</button>
+            <button type="button" data-theme="stealth" class="theme-pill hud-mono text-xs px-2 py-1 rounded cursor-pointer text-[var(--text-dim)]" title="Stealth Tactical Green">STLT</button>
+            <button type="button" data-theme="lab" class="theme-pill hud-mono text-xs px-2 py-1 rounded cursor-pointer text-[var(--text-dim)]" title="Daylight Workshop Mode">LAB</button>
+          </div>
+          <button id="callsignBtn" type="button" class="hud-btn hud-mono text-xs px-2 py-1.5 rounded cursor-pointer shrink-0 hidden sm:inline-block" title="Change how J.A.R.V.I.S. addresses you">SIR</button>
+          <button id="downloadAppBtn" type="button" class="hud-btn hud-btn-primary hud-mono text-xs px-2.5 py-1.5 rounded cursor-pointer shrink-0" title="Download & Install J.A.R.V.I.S.">INSTALL</button>
+          <button id="sfxToggleBtn" type="button" class="hud-btn hud-mono text-xs px-2.5 py-1.5 rounded cursor-pointer shrink-0" title="Toggle HUD Sound Effects">SFX ON</button>
+          <button id="voiceToggleBtn" type="button" class="hud-btn hud-mono text-xs px-2.5 py-1.5 rounded cursor-pointer shrink-0" title="Toggle J.A.R.V.I.S. Voice Synthesis">VOICE OFF</button>
+          <button id="micBtn" type="button" class="hud-btn hud-btn-primary hud-mono text-xs px-2.5 py-1.5 rounded cursor-pointer shrink-0 flex items-center gap-1.5" title="Voice Command Microphone">
+            <span id="micDot" class="w-2 h-2 rounded-full bg-[var(--accent)]"></span>
+            <span id="micLabel">MIC</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs -->
+      <nav class="max-w-[1440px] mx-auto px-3 sm:px-5 pb-2 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap scroll-thin" aria-label="HUD Subsystems">
+        <button type="button" data-tab="hud" class="nav-tab hud-btn hud-tab-active hud-mono text-xs px-3 py-1.5 rounded-md cursor-pointer">01 // SUIT HUD</button>
+        <button type="button" data-tab="assistant" class="nav-tab hud-btn hud-mono text-xs px-3 py-1.5 rounded-md cursor-pointer">02 // AI CONSOLE</button>
+        <button type="button" data-tab="map" class="nav-tab hud-btn hud-mono text-xs px-3 py-1.5 rounded-md cursor-pointer">03 // GLOBAL RADAR</button>
+        <button type="button" data-tab="workshop" class="nav-tab hud-btn hud-mono text-xs px-3 py-1.5 rounded-md cursor-pointer">04 // WORKSHOP</button>
+        <button type="button" data-tab="ops" class="nav-tab hud-btn hud-mono text-xs px-3 py-1.5 rounded-md cursor-pointer">05 // OPS &amp; LOGS</button>
+        <span class="ml-auto hidden lg:inline hud-mono text-xs text-[var(--text-dim)]" id="activeProtocolLabel">PROTOCOL: CLEAN SLATE // STANDBY</span>
+      </nav>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-3">
+
+      <!-- ================= TAB 1: SUIT HUD ================= -->
+      <section id="tab-hud" class="view-section active space-y-4">
+        <!-- Quick Status Strip -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="hud-panel px-3.5 py-2.5">
+            <div id="stat1Label" class="hud-mono text-xs text-[var(--text-dim)] hud-title">Reactor Output</div>
+            <div class="mt-0.5 flex items-baseline gap-2">
+              <span id="statOutput" class="hud-mono text-xl font-bold text-[var(--accent)]">3.84</span>
+              <span id="stat1Unit" class="hud-mono text-xs text-[var(--text-dim)]">GJ / s</span>
+            </div>
+            <div class="mt-1.5 h-1 rounded-full hud-track overflow-hidden">
+              <div id="barOutput" class="h-full bg-[var(--accent)]" style="width: 78%;"></div>
+            </div>
+          </div>
+          <div class="hud-panel px-3.5 py-2.5">
+            <div id="stat2Label" class="hud-mono text-xs text-[var(--text-dim)] hud-title">Hull Integrity</div>
+            <div class="mt-0.5 flex items-baseline gap-2">
+              <span id="statIntegrity" class="hud-mono text-xl font-bold text-[var(--text-main)]">100</span>
+              <span class="hud-mono text-xs text-[var(--text-dim)]">%</span>
+            </div>
+            <div class="mt-1.5 h-1 rounded-full hud-track overflow-hidden">
+              <div id="barIntegrity" class="h-full bg-[var(--ok)]" style="width: 100%;"></div>
+            </div>
+          </div>
+          <div class="hud-panel px-3.5 py-2.5">
+            <div id="stat3Label" class="hud-mono text-xs text-[var(--text-dim)] hud-title">Altitude / Speed</div>
+            <div class="mt-0.5 flex items-baseline gap-2">
+              <span id="statAltitude" class="hud-mono text-xl font-bold text-[var(--text-main)]">12,400</span>
+              <span id="stat3Unit" class="hud-mono text-xs text-[var(--text-dim)]">ft • M<span id="statMach">0.85</span></span>
+            </div>
+            <div class="mt-1.5 h-1 rounded-full hud-track overflow-hidden">
+              <div id="barMach" class="h-full bg-[var(--accent-2)]" style="width: 42%;"></div>
+            </div>
+          </div>
+          <div class="hud-panel px-3.5 py-2.5">
+            <div id="stat4Label" class="hud-mono text-xs text-[var(--text-dim)] hud-title">Core Temp</div>
+            <div class="mt-0.5 flex items-baseline gap-2">
+              <span id="statTemp" class="hud-mono text-xl font-bold text-[var(--accent-warm)]">318</span>
+              <span id="stat4Unit" class="hud-mono text-xs text-[var(--text-dim)]">K • NOMINAL</span>
+            </div>
+            <div class="mt-1.5 h-1 rounded-full hud-track overflow-hidden">
+              <div id="barTemp" class="h-full bg-[var(--accent-warm)]" style="width: 34%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Column Tactical Cockpit -->
+        <div class="grid grid-cols-1 lg:grid-cols-[276px_minmax(0,1fr)_276px] gap-3 items-stretch">
+
+          <!-- Left: Interactive Suit Armor Schematic -->
+          <div class="hud-panel p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="hud-mono text-xs font-bold hud-title text-[var(--accent)]">Armor Schematic</h2>
+              <span id="selectedZoneTag" class="hud-mono text-xs px-2 py-0.5 rounded border border-[var(--line)] text-[var(--text-dim)]">CORE</span>
+            </div>
+
+            <div class="flex items-center justify-center rounded-lg border border-[var(--line)] p-2" style="background: radial-gradient(circle at center, rgba(var(--accent-rgb),0.1), transparent 70%);">
+              <svg id="suitSvg" viewBox="0 0 220 320" class="w-full max-w-[162px] h-auto" role="img" aria-label="Interactive Iron Man suit diagnostic schematic">
+                <!-- Background ring -->
+                <circle cx="110" cy="155" r="98" fill="none" stroke="rgba(var(--accent-rgb),0.12)" stroke-width="1" stroke-dasharray="4 6" />
+                <line x1="12" y1="155" x2="208" y2="155" stroke="rgba(var(--accent-rgb),0.08)" stroke-width="1" />
+
+                <!-- Helmet -->
+                <g class="suit-zone" data-zone="helmet" tabindex="0">
+                  <path d="M90 22 L110 14 L130 22 L134 46 L124 62 L96 62 L86 46 Z" fill="rgba(var(--accent-rgb),0.18)" stroke="var(--accent)" stroke-width="1.6" />
+                  <path d="M95 36 L105 38 L104 42 L95 40 Z M125 36 L115 38 L116 42 L125 40 Z" fill="var(--accent)" />
+                  <line x1="101" y1="53" x2="119" y2="53" stroke="var(--accent)" stroke-width="1.4" />
+                </g>
+
+                <!-- Shoulders & Chest -->
+                <g class="suit-zone" data-zone="chest" tabindex="0">
+                  <path d="M68 74 L92 66 L128 66 L152 74 L146 132 L128 148 L92 148 L74 132 Z" fill="rgba(var(--accent-rgb),0.16)" stroke="var(--accent)" stroke-width="1.6" />
+                  <path d="M76 80 L102 88 M144 80 L118 88" stroke="rgba(var(--accent-rgb),0.45)" stroke-width="1.2" />
+                </g>
+
+                <!-- Arc Core -->
+                <g class="suit-zone selected" data-zone="core" tabindex="0">
+                  <circle cx="110" cy="102" r="14" fill="rgba(var(--accent-rgb),0.32)" stroke="var(--accent)" stroke-width="2" />
+                  <polygon points="110,93 118,107 102,107" fill="none" stroke="var(--text-main)" stroke-width="1.6" />
+                  <circle cx="110" cy="102" r="3" fill="var(--text-main)" />
+                </g>
+
+                <!-- Left Arm + Repulsor -->
+                <g class="suit-zone" data-zone="leftArm" tabindex="0">
+                  <path d="M68 74 L48 86 L40 132 L30 176 L46 180 L58 136 L68 100 Z" fill="rgba(var(--accent-rgb),0.15)" stroke="var(--accent)" stroke-width="1.5" />
+                  <circle cx="38" cy="178" r="6" fill="rgba(var(--accent-rgb),0.45)" stroke="var(--accent)" stroke-width="1.3" />
+                </g>
+
+                <!-- Right Arm + Repulsor -->
+                <g class="suit-zone" data-zone="rightArm" tabindex="0">
+                  <path d="M152 74 L172 86 L180 132 L190 176 L174 180 L162 136 L152 100 Z" fill="rgba(var(--accent-rgb),0.15)" stroke="var(--accent)" stroke-width="1.5" />
+                  <circle cx="182" cy="178" r="6" fill="rgba(var(--accent-rgb),0.45)" stroke="var(--accent)" stroke-width="1.3" />
+                </g>
+
+                <!-- Stabilizers / Abdomen -->
+                <g class="suit-zone" data-zone="stabilizers" tabindex="0">
+                  <path d="M88 150 L132 150 L138 186 L110 198 L82 186 Z" fill="rgba(var(--accent-rgb),0.13)" stroke="var(--accent)" stroke-width="1.5" />
+                  <line x1="87" y1="164" x2="133" y2="164" stroke="rgba(var(--accent-rgb),0.4)" stroke-width="1.2" />
+                  <line x1="86" y1="178" x2="134" y2="178" stroke="rgba(var(--accent-rgb),0.4)" stroke-width="1.2" />
+                </g>
+
+                <!-- Left Leg & Boot Thruster -->
+                <g class="suit-zone" data-zone="leftLeg" tabindex="0">
+                  <path d="M82 190 L106 198 L104 282 L82 292 L76 286 L80 232 Z" fill="rgba(var(--accent-rgb),0.15)" stroke="var(--accent)" stroke-width="1.5" />
+                  <path d="M78 292 L102 292 L98 308 L82 308 Z" fill="rgba(var(--accent-warm-rgb),0.32)" stroke="var(--accent-warm)" stroke-width="1.2" />
+                </g>
+
+                <!-- Right Leg & Boot Thruster -->
+                <g class="suit-zone" data-zone="rightLeg" tabindex="0">
+                  <path d="M138 190 L114 198 L116 282 L138 292 L144 286 L140 232 Z" fill="rgba(var(--accent-rgb),0.15)" stroke="var(--accent)" stroke-width="1.5" />
+                  <path d="M118 292 L142 292 L138 308 L122 308 Z" fill="rgba(var(--accent-warm-rgb),0.32)" stroke="var(--accent-warm)" stroke-width="1.2" />
+                </g>
+              </svg>
+            </div>
+
+            <!-- Selected Zone Readout -->
+            <div class="rounded-md border border-[var(--line)] p-2.5 space-y-1.5" style="background: rgba(var(--accent-rgb),0.05);">
+              <div class="flex items-center justify-between">
+                <span id="zoneName" class="text-sm font-semibold">Arc Reactor Core</span>
+                <span id="zonePct" class="hud-mono text-sm font-bold text-[var(--accent)]">100%</span>
+              </div>
+              <p id="zoneDetail" class="text-xs text-[var(--text-dim)]">Vibranium-lattice output stable. Zero thermal drift detected.</p>
+              <div class="h-1.5 rounded-full hud-track overflow-hidden">
+                <div id="zoneBar" class="h-full bg-[var(--ok)] transition-all duration-300" style="width: 100%;"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button id="impactBtn" type="button" class="hud-btn hud-mono text-xs py-2 px-2 rounded cursor-pointer">SIM IMPACT</button>
+              <button id="repairBtn" type="button" class="hud-btn hud-btn-primary hud-mono text-xs py-2 px-2 rounded cursor-pointer">NANO REPAIR</button>
+            </div>
+          </div>
+
+          <!-- Center: Interactive 3D Arc Reactor Canvas -->
+          <div class="hud-panel p-3 sm:p-4 flex flex-col justify-between gap-3 min-h-[330px]">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 id="coreTitleLabel" class="hud-mono text-xs font-bold hud-title text-[var(--accent)]">J.A.R.V.I.S. Neural Matrix</h2>
+                <p class="text-xs text-[var(--text-dim)]">Drag to rotate • Click core for Repulsor Pulse</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="coreVisualBtn" type="button" class="hud-btn hud-tab-active hud-mono text-xs px-2.5 py-1 rounded cursor-pointer">NEURAL ORB</button>
+                <button id="coreShapeBtn" type="button" class="hud-btn hud-mono text-xs px-2.5 py-1 rounded cursor-pointer">TRIANGLE MK6</button>
+                <button id="overdriveBtn" type="button" class="hud-btn hud-mono text-xs px-2.5 py-1 rounded cursor-pointer">OVERDRIVE</button>
+              </div>
+            </div>
+
+            <div class="relative flex-1 min-h-[245px] w-full flex items-center justify-center rounded-lg overflow-hidden border border-[var(--line)]" style="background: radial-gradient(circle at center, rgba(var(--accent-rgb),0.14), var(--bg-canvas) 72%);">
+              <div id="compassTape" class="compass-tape pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 hud-mono text-xs text-[var(--accent)] whitespace-nowrap opacity-80">330 · N · 030 · NE · 060</div>
+              <canvas id="reactorCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing" style="min-height: 245px;"></canvas>
+              <div class="pointer-events-none absolute top-2.5 left-3 hud-mono text-xs text-[var(--text-dim)]">
+                <div>RPM: <span id="coreRpm" class="text-[var(--accent)]">4,820</span></div>
+                <div>SYNC: <span class="text-[var(--ok)]">99.94%</span></div>
+              </div>
+              <div class="pointer-events-none absolute top-2.5 right-3 hud-mono text-xs text-right text-[var(--text-dim)]">
+                <div>MODE: <span id="coreModeLabel" class="text-[var(--accent)]">CRUISE</span></div>
+                <div>SHIELD: <span id="shieldStatusLabel" class="text-[var(--ok)]">ACTIVE</span></div>
+              </div>
+              <div class="pointer-events-none absolute bottom-2.5 left-3 right-3 flex items-center justify-between hud-mono text-xs text-[var(--text-dim)]">
+                <span>PITCH <span id="angleXReadout">18°</span> / YAW <span id="angleYReadout">0°</span></span>
+                <span id="repulsorCount">PULSES: 0</span>
+              </div>
+            </div>
+
+            <!-- Action Quick Bar -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button id="fireRepulsorBtn" type="button" class="hud-btn hud-btn-primary hud-mono text-xs py-2 rounded cursor-pointer">REPULSOR</button>
+              <button id="shieldToggleBtn" type="button" class="hud-btn hud-mono text-xs py-2 rounded cursor-pointer">SHIELD: ON</button>
+              <button id="housePartyBtn" type="button" class="hud-btn hud-mono text-xs py-2 rounded cursor-pointer">HOUSE PARTY</button>
+              <button id="scanHudBtn" type="button" class="hud-btn hud-mono text-xs py-2 rounded cursor-pointer">FULL SCAN</button>
+            </div>
+          </div>
+
+          <!-- Right: Power Allocation & Live Telemetry Waveforms -->
+          <div class="hud-panel p-4 flex flex-col gap-3.5">
+            <div class="flex items-center justify-between">
+              <h2 class="hud-mono text-xs font-bold hud-title text-[var(--accent)]">Live Telemetry</h2>
+              <span id="loadTotalBadge" class="hud-mono text-xs text-[var(--text-dim)]">LOAD 74%</span>
+            </div>
+
+            <!-- Rolling Oscilloscope Canvas -->
+            <div class="rounded-lg border border-[var(--line)] p-2" style="background: var(--bg-canvas);">
+              <div class="flex justify-between hud-mono text-xs text-[var(--text-dim)] mb-1">
+                <span>BIOMETRIC / CORE WAVE</span>
+                <span class="text-[var(--ok)]">72 BPM</span>
+              </div>
+              <canvas id="waveCanvas" class="w-full h-[96px] block"></canvas>
+            </div>
+
+            <!-- Power Routing Sliders -->
+            <div class="space-y-2.5 flex-1">
+              <div>
+                <div class="flex justify-between hud-mono text-xs mb-1">
+                  <label for="pwrThrusters">PROPULSION</label>
+                  <span id="pwrThrustersVal" class="text-[var(--accent)]">65%</span>
+                </div>
+                <input id="pwrThrusters" type="range" min="0" max="100" value="65" class="hud-slider" />
+              </div>
+              <div>
+                <div class="flex justify-between hud-mono text-xs mb-1">
+                  <label for="pwrWeapons">WEAPONS / REPULSORS</label>
+                  <span id="pwrWeaponsVal" class="text-[var(--accent)]">45%</span>
+                </div>
+                <input id="pwrWeapons" type="range" min="0" max="100" value="45" class="hud-slider" />
+              </div>
+              <div>
+                <div class="flex justify-between hud-mono text-xs mb-1">
+                  <label for="pwrShields">NANO SHIELDS</label>
+                  <span id="pwrShieldsVal" class="text-[var(--accent)]">80%</span>
+                </div>
+                <input id="pwrShields" type="range" min="0" max="100" value="80" class="hud-slider" />
+              </div>
+              <div>
+                <div class="flex justify-between hud-mono text-xs mb-1">
+                  <label for="flightThrottle">FLIGHT THROTTLE</label>
+                  <span id="flightThrottleVal" class="text-[var(--accent)]">42%</span>
+                </div>
+                <input id="flightThrottle" type="range" min="0" max="100" value="42" class="hud-slider" />
+              </div>
+            </div>
+
+            <!-- Quick Voice Status -->
+            <div class="rounded-md border border-[var(--line)] p-2.5 hud-mono text-xs" style="background: rgba(var(--accent-rgb),0.05);">
+              <div class="text-[var(--accent)] font-semibold mb-1">LAST TRANSMISSION</div>
+              <p id="lastHudReply" class="text-[var(--text-dim)] leading-relaxed">At your service, sir. All systems are online and awaiting orders.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: AI ASSISTANT CONSOLE ================= -->
+      <section id="tab-assistant" class="view-section space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_290px] gap-4">
+          <div class="hud-panel p-4 flex flex-col gap-3 min-h-[450px] min-w-0 overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--line)]">
+              <div>
+                <h2 class="hud-mono text-xs font-bold hud-title text-[var(--accent)]">J.A.R.V.I.S. Conversational Matrix</h2>
+                <p class="text-xs text-[var(--text-dim)]">Natural language commands, math/unit solver, timers, tasks &amp; live suit control</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <div id="voiceBars" class="flex items-end gap-0.5 h-5" aria-hidden="true">
+                  <span class="w-1 h-2 bg-[var(--accent)] rounded-full"></span>
+                  <span class="w-1 h-4 bg-[var(--accent)] rounded-full"></span>
+                  <span class="w-1 h-3 bg-[var(--accent)] rounded-full"></span>
+                  <span class="w-1 h-5 bg-[var(--accent)] rounded-full"></span>
+                  <span class="w-1 h-2 bg-[var(--accent)] rounded-full"></span>
+                </div>
+                <button id="clearChatBtn" type="button" class="hud-btn hud-mono text-xs px-2.5 py-1 rounded cursor-pointer">CLEAR</button>
+              </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div id="chatLog" class="flex-1 overflow-y-auto scroll-thin space-y-3 pr-1 max-h-[310px]"></div>
+
+            <!-- Quick Prompt Chips -->
+            <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap scroll-thin pb-1">
+              <button type="button" data-cmd="status report" class="chip-cmd hud-btn hud-mono text-xs px-2.5 py-1 rounded-full cursor-pointer">Status report</button>
+              <button type="button" data-cmd="house party protocol" class="chip-cmd hud-btn hud-mono text-xs px-2.5 py-1 rounded-full cursor-pointer">House Party Protocol</button>
+              <button type="button" data-cmd="calc sqrt(144) + 18 * 3" class="chip-cmd hud-btn hud-mono text-xs px-2.5 py-1 rounded-full cursor-pointer">Calc √144 + 18×3</button>
+              <button type="button" data-cmd="convert 120 miles to km" class="chip-cmd hud-btn hud-mono text-xs px-2.5 py-1 rounded-full cursor-pointer">120 mi → km</button>
+              <button type="button" data-cmd="timer 30s Arc calibration" class="chip-cmd hud-btn hud-mono text-xs px-2.5 py-1 rounded-full cursor-pointer">30s Timer</button>
+              <button type="button" data-cmd="add task Calibrate flight stabilizers" class="chip-cmd hud-btn hud-mono text-xs px-2.5 py-1 rounded-full cursor-pointer">+ Mission Task</button>
+              <button type="button" data-cmd="tell me about mark 85" class="chip-cmd hud-btn hud-mono text-xs px-2.5 py-1 rounded-full cursor-pointer">Mark 85 specs</button>
+              <button type="button" data-cmd="tell me a joke" class="chip-cmd hud-btn hud-mono text-xs px-2.5 py-1 rounded-full cursor-pointer">Stark humor</button>
+            </div>
+
+            <!-- Chat Composer -->
+            <form id="chatForm" class="flex gap-2">
+              <input id="chatInput" type="text" placeholder="Type a command, question, equation, timer, or task..." class="hud-input flex-1 rounded-md px-3 py-2 text-sm hud-mono min-w-0" autocomplete="off" />
+              <button type="submit" class="hud-btn hud-btn-primary hud-mono text-xs px-4 py-2 rounded-md cursor-pointer shrink-0">TRANSMIT</button>
+            </form>
+          </div>
+
+          <!-- Command Directory Sidebar -->
+          <div class="hud-panel p-4 space-y-3 min-w-0 break-words">
+            <h3 class="hud-mono text-xs font-bold hud-title text-[var(--accent)]">Command Directory</h3>
+            <div class="p-2.5 rounded border border-[var(--line)] space-y-1.5">
+              <div class="hud-mono text-[var(--text-main)] font-semibold">Live Desktop Actions</div>
+              <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                <button type="button" data-action="open_youtube" class="desk-act-btn hud-btn hud-mono text-xs py-1 rounded cursor-pointer">YouTube</button>
+                <button type="button" data-action="open_github" class="desk-act-btn hud-btn hud-mono text-xs py-1 rounded cursor-pointer">GitHub</button>
+                <button type="button" data-action="open_calculator" class="desk-act-btn hud-btn hud-mono text-xs py-1 rounded cursor-pointer">Calculator</button>
+                <button type="button" data-action="open_files" class="desk-act-btn hud-btn hud-mono text-xs py-1 rounded cursor-pointer">App Folder</button>
+              </div>
+              <div class="text-xs text-[var(--text-dim)]">Full OS launchers activate when run via the desktop Python app.</div>
+            </div>
+            <div class="space-y-2 text-xs text-[var(--text-dim)] leading-relaxed">
+              <div class="p-2 rounded border border-[var(--line)]">
+                <div class="hud-mono text-[var(--text-main)] font-semibold">Suit Control</div>
+                <div><code>combat mode</code>, <code>stealth</code>, <code>mark 85</code>, <code>mark 7</code>, <code>lab mode</code>, <code>overdrive</code>, <code>repulsor</code>, <code>repair suit</code>, <code>simulate damage</code></div>
+              </div>
+              <div class="p-2 rounded border border-[var(--line)]">
+                <div class="hud-mono text-[var(--text-main)] font-semibold">Compute &amp; Units</div>
+                <div><code>calc (24+16)*3^2</code><br/><code>convert 98.6 F to C</code><br/><code>convert 75 kg to lb</code><br/><code>convert 2 mach to km/h</code></div>
+              </div>
+              <div class="p-2 rounded border border-[var(--line)]">
+                <div class="hud-mono text-[var(--text-main)] font-semibold">Ops &amp; Memory</div>
+                <div><code>timer 45s Cooling</code><br/><code>add task Upgrade HUD</code><br/><code>note Test Mk85 seal</code><br/><code>list tasks</code>, <code>time</code>, <code>date</code></div>
+              </div>
+              <div class="p-2 rounded border border-[var(--line)]">
+                <div class="hud-mono text-[var(--text-main)] font-semibold">Navigation</div>
+                <div><code>open map</code>, <code>open workshop</code>, <code>open ops</code>, <code>open hud</code>, <code>dispatch to tokyo</code></div>
+              </div>
+            </div>
+            <p class="text-xs text-[var(--text-dim)]">Runs 100% locally in your browser with optional Web Speech voice synthesis &amp; microphone recognition.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: GLOBAL TACTICAL RADAR ================= -->
+      <section id="tab-map" class="view-section space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4">
+          <div class="hud-panel p-4 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="hud-mono text-xs font-bold hud-title text-[var(--accent)]">Global Orbital Tactical Globe</h2>
+                <p class="text-xs text-[var(--text-dim)]">Drag to spin Earth • Auto-tracking Stark satellites &amp; active sectors</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="globeSpinBtn" type="button" class="hud-btn hud-mono text-xs px-2.5 py-1 rounded cursor-pointer">AUTO-SPIN: ON</button>
+                <button id="dispatchSuitBtn" type="button" class="hud-btn hud-btn-primary hud-mono text-xs px-3 py-1 rounded cursor-pointer">DISPATCH MARK SUIT</button>
+              </div>
+            </div>
+
+            <div class="relative rounded-lg border border-[var(--line)] overflow-hidden" style="background: radial-gradient(circle at center, rgba(var(--accent-rgb),0.12), var(--bg-canvas) 75%);">
+              <canvas id="globeCanvas" class="w-full block cursor-grab active:cursor-grabbing" style="height: 365px;"></canvas>
+              <div id="dispatchOverlay" class="hidden absolute top-3 left-3 hud-mono text-xs px-3 py-1.5 rounded border border-[var(--accent)]" style="background: var(--bg-panel-strong);">
+                EN ROUTE → <span id="dispatchTargetName" class="text-[var(--accent)]">--</span> • ETA <span id="dispatchEta">0s</span>
+              </div>
+              <div class="pointer-events-none absolute bottom-3 left-3 hud-mono text-xs text-[var(--text-dim)]">
+                SAT-COM: <span class="text-[var(--ok)]">VERONICA + 4 NODES LOCKED</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sector Target List & Lock Info -->
+          <div class="hud-panel p-4 flex flex-col gap-3">
+            <h3 class="hud-mono text-xs font-bold hud-title text-[var(--accent)]">Sector Directory</h3>
+            <div id="sectorList" class="space-y-1.5 overflow-y-auto scroll-thin max-h-[240px]"></div>
+
+            <div class="mt-auto rounded-md border border-[var(--line)] p-3 space-y-1.5" style="background: rgba(var(--accent-rgb),0.05);">
+              <div class="flex items-center justify-between">
+                <span id="targetName" class="text-sm font-bold">New Delhi Hub</span>
+                <span id="targetThreat" class="hud-mono text-xs px-2 py-0.5 rounded hud-badge-ok text-[var(--ok)]">SECURE</span>
+              </div>
+              <div class="hud-mono text-xs text-[var(--text-dim)] space-y-1">
+                <div>COORDS: <span id="targetCoords" class="text-[var(--text-main)]">28.61°N, 77.21°E</span></div>
+                <div>DISTANCE FROM HQ: <span id="targetDist" class="text-[var(--text-main)]">12,860 km</span></div>
+                <div>MACH 4.2 FLIGHT: <span id="targetFlight" class="text-[var(--accent)]">2.5 hrs</span></div>
+                <div>UPLINK: <span id="targetLatency" class="text-[var(--ok)]">18 ms</span></div>
+              </div>
+              <p id="targetNotes" class="text-xs text-[var(--text-dim)] pt-1">Active orbital relay beacon monitoring South Asia airspace.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 4: WORKSHOP & BLUEPRINTS ================= -->
+      <section id="tab-workshop" class="view-section space-y-4">
+        <!-- Armor Hangar Selector -->
+        <div class="hud-panel p-4 space-y-3 min-w-0 break-words">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="hud-mono text-xs font-bold hud-title text-[var(--accent)]">Hall of Armor — Suit Hangar</h2>
+            <button id="loadArmorBtn" type="button" class="hud-btn hud-btn-primary hud-mono text-xs px-3 py-1.5 rounded cursor-pointer">LOAD SELECTED SUIT</button>
+          </div>
+          <div id="armorGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Exploded View Blueprint Canvas -->
+          <div class="hud-panel p-4 space-y-3 min-w-0 break-words">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="hud-mono text-xs font-bold hud-title text-[var(--accent)]">Interactive Blueprint Deck</h3>
+              <div class="flex gap-1">
+                <button type="button" data-bp="reactor" class="bp-btn hud-btn hud-tab-active hud-mono text-xs px-2.5 py-1 rounded cursor-pointer">REACTOR</button>
+                <button type="button" data-bp="repulsor" class="bp-btn hud-btn hud-mono text-xs px-2.5 py-1 rounded cursor-pointer">REPULSOR</button>
+                <button type="button" data-bp="helmet" class="bp-btn hud-btn hud-mono text-xs px-2.5 py-1 rounded cursor-pointer">HELMET</button>
+              </div>
+            </div>
+            <div class="rounded-lg border border-[var(--line)] overflow-hidden" style="background: var(--bg-canvas);">
+              <canvas id="blueprintCanvas" class="w-full block" style="height: 230px;"></canvas>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between hud-mono text-xs">
+                <label for="explodeSlider">EXPLODED LAYER SEPARATION</label>
+                <span id="explodeVal" class="text-[var(--accent)]">35%</span>
+              </div>
+              <input id="explodeSlider" type="range" min="0" max="100" value="35" class="hud-slider" />
+            </div>
+          </div>
+
+          <!-- Engineering Workbench (Converter + Safe Calc) -->
+          <div class="hud-panel p-4 space-y-3.5">
+            <h3 class="hud-mono text-xs font-bold hud-title text-[var(--accent)]">Stark Physics Workbench</h3>
+            <!-- Safe Calculator -->
+            <div class="space-y-1.5">
+              <label for="calcExpr" class="hud-mono text-xs text-[var(--text-dim)]">EXPRESSION SOLVER (+, -, *, /, ^, sqrt, sin, cos, pi)</label>
+              <div class="flex gap-2">
+                <input id="calcExpr" type="text" value="sqrt(144) + 2^5" class="hud-input flex-1 rounded px-3 py-1.5 text-sm hud-mono min-w-0" />
+                <button id="calcEvalBtn" type="button" class="hud-btn hud-btn-primary hud-mono text-xs px-3 py-1.5 rounded cursor-pointer">SOLVE</button>
+              </div>
+              <div class="hud-mono text-xs text-[var(--text-dim)]">RESULT: <span id="calcOut" class="text-sm font-bold text-[var(--accent)]">44</span></div>
+            </div>
+
+            <hr class="border-[var(--line)]" />
+
+            <!-- Unit Converter -->
+            <div class="space-y-2">
+              <label for="convValue" class="hud-mono text-xs text-[var(--text-dim)]">UNIT CONVERTER</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="convValue" type="number" step="any" value="1" class="hud-input rounded px-3 py-1.5 text-sm hud-mono" />
+                <select id="convType" class="hud-input rounded px-2.5 py-1.5 text-xs hud-mono cursor-pointer">
+                  <option value="mach_kmh">Mach → km/h</option>
+                  <option value="kmh_mach">km/h → Mach</option>
+                  <option value="mi_km">Miles → Kilometers</option>
+                  <option value="km_mi">Kilometers → Miles</option>
+                  <option value="c_f">Celsius → Fahrenheit</option>
+                  <option value="f_c">Fahrenheit → Celsius</option>
+                  <option value="kg_lb">Kilograms → Pounds</option>
+                  <option value="lb_kg">Pounds → Kilograms</option>
+                  <option value="gj_kwh">Gigajoules → kWh</option>
+                </select>
+              </div>
+              <div class="hud-mono text-xs text-[var(--text-dim)]">OUTPUT: <span id="convOut" class="text-sm font-bold text-[var(--accent)]">1,234.80 km/h</span></div>
+            </div>
+
+            <hr class="border-[var(--line)]" />
+
+            <!-- Armor Comparison Bar Summary -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between hud-mono text-xs text-[var(--text-dim)]">
+                <span id="selectedArmorTitle">MARK LXXXV SPECS</span>
+                <span id="selectedArmorOutput" class="text-[var(--accent)]">5.2 GJ/s</span>
+              </div>
+              <p id="selectedArmorDesc" class="text-xs text-[var(--text-dim)]"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 5: OPS & LOGS ================= -->
+      <section id="tab-ops" class="view-section space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Mission Objectives (Tasks) -->
+          <div class="hud-panel p-4 space-y-3 min-w-0 break-words">
+            <div class="flex items-center justify-between">
+              <h2 class="hud-mono text-xs font-bold hud-title text-[var(--accent)]">Mission Objectives</h2>
+              <span id="taskCountBadge" class="hud-mono text-xs text-[var(--text-dim)]">0 active</span>
+            </div>
+            <form id="taskForm" class="flex flex-wrap gap-2">
+              <input id="taskTitleInput" type="text" placeholder="New objective..." class="hud-input flex-1 rounded px-3 py-1.5 text-sm hud-mono min-w-[160px]" />
+              <select id="taskPrioSelect" class="hud-input rounded px-2 py-1.5 text-xs hud-mono cursor-pointer">
+                <option value="CRITICAL">CRITICAL</option>
+                <option value="ELEVATED" selected>ELEVATED</option>
+                <option value="ROUTINE">ROUTINE</option>
+              </select>
+              <button type="submit" class="hud-btn hud-btn-primary hud-mono text-xs px-3 py-1.5 rounded cursor-pointer">ADD</button>
+            </form>
+            <div id="taskList" class="space-y-2 max-h-[260px] overflow-y-auto scroll-thin pr-1"></div>
+          </div>
+
+          <!-- Timers -->
+          <div class="hud-panel p-4 space-y-3 min-w-0 break-words">
+            <div class="flex items-center justify-between">
+              <h2 class="hud-mono text-xs font-bold hud-title text-[var(--accent)]">Mission Timers</h2>
+              <button id="quickTimerBtn" type="button" class="hud-btn hud-mono text-xs px-2.5 py-1 rounded cursor-pointer">+30s QUICK</button>
+            </div>
+            <form id="timerForm" class="flex flex-wrap gap-2">
+              <input id="timerNameInput" type="text" placeholder="Timer label..." class="hud-input flex-1 rounded px-3 py-1.5 text-sm hud-mono min-w-[140px]" />
+              <input id="timerSecInput" type="number" min="1" max="86400" value="60" class="hud-input w-20 rounded px-2.5 py-1.5 text-sm hud-mono" />
+              <button type="submit" class="hud-btn hud-btn-primary hud-mono text-xs px-3 py-1.5 rounded cursor-pointer">START</button>
+            </form>
+            <div id="timerList" class="space-y-2 max-h-[260px] overflow-y-auto scroll-thin pr-1"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Field Notes -->
+          <div class="hud-panel p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="hud-mono text-xs font-bold hud-title text-[var(--accent)]">Workshop Field Notes</h3>
+              <span id="noteSavedStatus" class="hud-mono text-xs text-[var(--ok)]">AUTO-SAVED</span>
+            </div>
+            <textarea id="notesArea" rows="6" placeholder="Log design ideas, suit telemetry observations, or reminders..." class="hud-input w-full rounded-md p-3 text-sm hud-mono resize-y scroll-thin"></textarea>
+          </div>
+
+          <!-- System Event Log -->
+          <div class="hud-panel p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="hud-mono text-xs font-bold hud-title text-[var(--accent)]">System Event Feed</h3>
+              <button id="clearLogsBtn" type="button" class="hud-btn hud-mono text-xs px-2.5 py-1 rounded cursor-pointer">CLEAR</button>
+            </div>
+            <div id="systemLog" class="hud-mono text-xs space-y-1.5 max-h-[168px] overflow-y-auto scroll-thin pr-1"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Persistent Bottom Command Bar -->
+    <div class="sticky bottom-0 z-30 border-t border-[var(--line)] mt-auto" style="background: var(--bg-panel-strong); backdrop-filter: blur(12px);">
+      <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2 flex items-center gap-2">
+        <span class="hud-mono text-xs text-[var(--accent)] font-bold hidden sm:inline shrink-0">J.A.R.V.I.S. &gt;</span>
+        <form id="quickCmdForm" class="flex-1 flex gap-2 min-w-0">
+          <input id="quickCmdInput" type="text" placeholder="Quick command (Ctrl+K): try 'house party', 'repair', 'calc 42*18', 'timer 15s'..." class="hud-input flex-1 rounded-md px-3 py-1.5 text-xs sm:text-sm hud-mono min-w-0" autocomplete="off" />
+          <button type="submit" class="hud-btn hud-btn-primary hud-mono text-xs px-3 sm:px-4 py-1.5 rounded-md cursor-pointer shrink-0">RUN</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Floating Response Toast -->
+    <div id="toastBar" class="toast-bar pointer-events-none opacity-0 -translate-y-2 fixed top-24 right-4 z-40 max-w-sm rounded-lg border border-[var(--accent)] px-4 py-2.5 hud-mono text-xs shadow-lg" style="background: var(--bg-panel-strong); box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.28);">
+      <div class="text-[var(--accent)] font-bold mb-0.5">J.A.R.V.I.S.</div>
+      <div id="toastMsg" class="text-[var(--text-main)]"></div>
+    </div>
+    <!-- Download & Install Modal -->
+    <div id="installModal" class="hud-modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div class="hud-panel max-w-lg w-full p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="hud-mono text-xs text-[var(--accent)] tracking-[0.22em]">STARK DEPLOYMENT PACKAGE</div>
+            <h2 class="text-lg font-bold text-[var(--text-main)]">Download &amp; Install J.A.R.V.I.S.</h2>
+          </div>
+          <button id="closeInstallModal" type="button" class="hud-btn hud-mono text-xs px-2.5 py-1 rounded cursor-pointer">CLOSE</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button id="pwaInstallBtn" type="button" class="hud-btn hud-btn-primary hud-mono text-xs py-2.5 px-3 rounded cursor-pointer text-left">
+            <div class="font-bold">INSTALL AS APP (PWA)</div>
+            <div class="text-[var(--text-dim)] mt-0.5">Pin to Desktop / Home Screen</div>
+          </button>
+          <button id="savePortableBtn" type="button" class="hud-btn hud-mono text-xs py-2.5 px-3 rounded cursor-pointer text-left">
+            <div class="font-bold text-[var(--accent)]">SAVE PORTABLE .HTML</div>
+            <div class="text-[var(--text-dim)] mt-0.5">Single-file offline copy</div>
+          </button>
+        </div>
+
+        <div class="space-y-2 text-xs text-[var(--text-dim)] hud-mono leading-relaxed">
+          <div class="p-2.5 rounded border border-[var(--line)]">
+            <div class="text-[var(--text-main)] font-bold">WINDOWS / MAC / LINUX DESKTOP ZIP</div>
+            <div>1. Unzip <code>JARVIS-Stark-Edition.zip</code></div>
+            <div>2. Windows: double-click <code>START-JARVIS-WINDOWS.bat</code></div>
+            <div>3. Mac: run <code>START-JARVIS-MAC.command</code></div>
+            <div>4. Linux: run <code>./start-jarvis-linux.sh</code></div>
+            <div class="mt-1 text-[var(--ok)]">Includes live CPU/RAM/Disk/Battery sensors, native app window, and real web/app launchers!</div>
+          </div>
+          <div class="p-2.5 rounded border border-[var(--line)]">
+            <div class="text-[var(--text-main)] font-bold">ANDROID / IOS</div>
+            <div>Open the hosted app or served URL in Chrome/Safari and tap <strong>Add to Home Screen</strong> for a full-screen J.A.R.V.I.S. icon.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ---------- Safe storage (works even inside restricted sandbox iframes) ----------
+      const memStore = {};
+      function safeGet(key, fallback) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          return raw !== null ? JSON.parse(raw) : fallback;
+        } catch {
+          return key in memStore ? memStore[key] : fallback;
+        }
+      }
+      function safeSet(key, val) {
+        memStore[key] = val;
+        try {
+          window.localStorage.setItem(key, JSON.stringify(val));
+        } catch {
+          // Fallback silently to in-memory storage
+        }
+      }
+
+      // ---------- Safe arithmetic expression parser (zero eval / new Function) ----------
+      function safeEvalMath(expr) {
+        const cleaned = String(expr || '')
+          .toLowerCase()
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/√/g, 'sqrt')
+          .replace(/\s+/g, '');
+        if (!cleaned || !/^[0-9a-z+\-*/%^().,]+$/.test(cleaned)) {
+          throw new Error('Unsupported characters in expression.');
+        }
+        let pos = 0;
+        const peek = () => cleaned[pos] || '';
+        const consume = () => cleaned[pos++];
+
+        function parseExpression() {
+          let val = parseTerm();
+          while (peek() === '+' || peek() === '-') {
+            const op = consume();
+            const rhs = parseTerm();
+            val = op === '+' ? val + rhs : val - rhs;
+          }
+          return val;
+        }
+
+        function parseTerm() {
+          let val = parsePower();
+          while (peek() === '*' || peek() === '/' || peek() === '%') {
+            const op = consume();
+            const rhs = parsePower();
+            if (op === '*') val *= rhs;
+            else if (op === '/') {
+              if (rhs === 0) throw new Error('Division by zero.');
+              val /= rhs;
+            } else {
+              val %= rhs;
+            }
+          }
+          return val;
+        }
+
+        function parsePower() {
+          let base = parseUnary();
+          if (peek() === '^') {
+            consume();
+            base = Math.pow(base, parsePower());
+          }
+          return base;
+        }
+
+        function parseUnary() {
+          if (peek() === '+') { consume(); return parseUnary(); }
+          if (peek() === '-') { consume(); return -parseUnary(); }
+          return parsePrimary();
+        }
+
+        function parsePrimary() {
+          if (peek() === '(') {
+            consume();
+            const val = parseExpression();
+            if (consume() !== ')') throw new Error('Missing closing parenthesis.');
+            return val;
+          }
+          if (/[0-9.]/.test(peek())) {
+            let numStr = '';
+            while (/[0-9.]/.test(peek())) numStr += consume();
+            const num = parseFloat(numStr);
+            if (!Number.isFinite(num)) throw new Error('Invalid number.');
+            return num;
+          }
+          if (/[a-z]/.test(peek())) {
+            let ident = '';
+            while (/[a-z]/.test(peek())) ident += consume();
+            if (ident === 'pi') return Math.PI;
+            if (ident === 'e') return Math.E;
+            if (peek() !== '(') throw new Error(`Unknown symbol "${ident}".`);
+            consume();
+            const arg = parseExpression();
+            if (consume() !== ')') throw new Error(`Missing ')' after ${ident}(`);
+            const fns = {
+              sqrt: Math.sqrt,
+              abs: Math.abs,
+              sin: (x) => Math.sin(x * Math.PI / 180),
+              cos: (x) => Math.cos(x * Math.PI / 180),
+              tan: (x) => Math.tan(x * Math.PI / 180),
+              log: Math.log10,
+              ln: Math.log,
+              round: Math.round,
+              floor: Math.floor,
+              ceil: Math.ceil
+            };
+            if (!fns[ident]) throw new Error(`Unknown function "${ident}".`);
+            return fns[ident](arg);
+          }
+          throw new Error('Malformed expression.');
+        }
+
+        const result = parseExpression();
+        if (pos !== cleaned.length || !Number.isFinite(result)) {
+          throw new Error('Invalid syntax or non-finite result.');
+        }
+        return result;
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[ch]);
+      }
+
+      // ---------- Data Models ----------
+      const THEMES = {
+        mk7: { label: 'MARK VII', protocol: 'CLEAN SLATE // STANDBY', className: 'theme-mk7' },
+        mk85: { label: 'MARK LXXXV', protocol: 'ENDGAME // GOLD-TITANIUM', className: 'theme-mk85' },
+        hulkbuster: { label: 'COMBAT', protocol: 'VERONICA // HEAVY ENGAGEMENT', className: 'theme-hulkbuster' },
+        stealth: { label: 'STEALTH', protocol: 'NIGHTWATCH // LOW SIGNATURE', className: 'theme-stealth' },
+        lab: { label: 'STARK LAB', protocol: 'WORKSHOP // DAYLIGHT CALIBRATION', className: 'theme-lab' }
+      };
+
+      const ZONE_META = {
+        helmet: { name: 'Mark HUD Helmet', detail: 'Optical targeting array & retinal telemetry overlay.' },
+        chest: { name: 'Thoracic Armor Plate', detail: 'Gold-titanium alloy chassis plating and thermal heat sinks.' },
+        core: { name: 'Arc Reactor Core', detail: 'New-element harmonic generator supplying main power bus.' },
+        leftArm: { name: 'Left Repulsor Gauntlet', detail: 'Flight stabilizer & plasma pulse emitter (Port).' },
+        rightArm: { name: 'Right Repulsor Gauntlet', detail: 'Flight stabilizer & plasma pulse emitter (Starboard).' },
+        stabilizers: { name: 'Gyro Stabilizer Belt', detail: 'Inertial dampening matrix & high-G torso actuators.' },
+        leftLeg: { name: 'Left Boot Thruster', detail: 'Primary lift vector engine (Port).' },
+        rightLeg: { name: 'Right Boot Thruster', detail: 'Primary lift vector engine (Starboard).' }
+      };
+
+      const ARMORS = [
+        { id: 'mk1', name: 'Mark I', era: '2008 // Cave Prototype', output: 1.1, maxMach: 0.2, theme: 'lab', material: 'Salvaged Steel', desc: 'Hand-forged ballistic shell equipped with twin flamethrowers and early miniature reactor.' },
+        { id: 'mk3', name: 'Mark III', era: '2008 // Classic Hot-Rod', output: 3.0, maxMach: 2.1, theme: 'mk85', material: 'Gold-Titanium Alloy', desc: 'Resolved high-altitude icing fault; signature crimson-gold livery and shoulder micro-darts.' },
+        { id: 'mk7', name: 'Mark VII', era: '2012 // Avengers Rapid', output: 3.8, maxMach: 3.4, theme: 'mk7', material: 'Reinforced Titanium', desc: 'Mid-air bracelet-guided deployment armor with upgraded laser cutters and pod thrusters.' },
+        { id: 'mk44', name: 'Mark XLIV', era: '2015 // Hulkbuster', output: 9.4, maxMach: 1.6, theme: 'hulkbuster', material: 'Modular Heavy Plate', desc: 'Orbital Veronica drop-cage exo-frame powered by eleven auxiliary Arc Reactors.' },
+        { id: 'mk50', name: 'Mark L', era: '2018 // Bleeding Edge', output: 4.8, maxMach: 5.0, theme: 'stealth', material: 'Self-Assembling Nanotech', desc: 'Chest-housed nanoparticle swarm capable of instant shield, blade, and thruster reshaping.' },
+        { id: 'mk85', name: 'Mark LXXXV', era: '2023 // Endgame Apex', output: 5.2, maxMach: 6.2, theme: 'mk85', material: 'Apex Hybrid Nanotech', desc: 'Pinnacle Stark armor with energy dissipation shield, lightning refocuser, and peak output.' }
+      ];
+
+      const SECTORS = [
+        { id: 'delhi', label: 'DELHI', name: 'New Delhi Hub', lat: 28.61, lon: 77.21, threat: 'SECURE', dist: 12860, latency: 18, notes: 'Active orbital relay beacon monitoring South Asia airspace.' },
+        { id: 'malibu', label: 'MALIBU', name: 'Malibu Workshop HQ', lat: 34.03, lon: -118.78, threat: 'SECURE', dist: 0, latency: 6, notes: 'Primary fabrication bay, Hall of Armor vault & cliffside radar.' },
+        { id: 'nyc', label: 'NYC', name: 'Stark Tower NYC', lat: 40.75, lon: -73.98, threat: 'ELEVATED', dist: 3940, latency: 14, notes: 'Midtown clean-energy Arc tower and rooftop Quinjet pad.' },
+        { id: 'london', label: 'LONDON', name: 'London Sector', lat: 51.51, lon: -0.13, threat: 'SECURE', dist: 8760, latency: 24, notes: 'European atmospheric defense relay synchronized with EDITH.' },
+        { id: 'tokyo', label: 'TOKYO', name: 'Tokyo Bay Station', lat: 35.68, lon: 139.65, threat: 'ELEVATED', dist: 8820, latency: 29, notes: 'Pacific orbital tracking array; minor ionospheric drift logged.' },
+        { id: 'wakanda', label: 'E. AFRICA', name: 'East Africa Relay', lat: 1.95, lon: 30.06, threat: 'SECURE', dist: 15240, latency: 33, notes: 'High-yield vibranium harmonic calibration checkpoint.' }
+      ];
+
+      // Simplified recognizable continent polygons [lat, lon]
+      const CONTINENTS = [
+        [[70,-165],[72,-130],[68,-95],[60,-65],[48,-60],[42,-70],[35,-75],[25,-80],[29,-90],[26,-97],[20,-97],[15,-87],[9,-79],[15,-92],[20,-105],[28,-112],[33,-117],[42,-124],[55,-132],[62,-152]],
+        [[10,-75],[10,-62],[2,-50],[-6,-35],[-16,-39],[-24,-43],[-34,-53],[-44,-65],[-55,-68],[-50,-75],[-35,-72],[-18,-71],[-5,-81],[5,-77]],
+        [[78,-20],[82,-45],[76,-65],[65,-52],[60,-44],[66,-34],[72,-22]],
+        [[36,-9],[43,-9],[48,-4],[51,2],[55,9],[60,5],[68,15],[70,28],[65,30],[60,30],[54,38],[48,40],[44,32],[41,28],[38,23],[40,18],[44,12],[42,5],[37,-2]],
+        [[50,-5],[55,-4],[58,-5],[58,-1],[54,0],[51,1]],
+        [[35,-6],[37,10],[32,15],[31,32],[20,38],[12,44],[10,51],[0,42],[-12,40],[-25,35],[-34,26],[-34,18],[-22,14],[-8,13],[4,9],[6,-5],[14,-17],[26,-14]],
+        [[41,28],[45,40],[55,40],[62,55],[69,68],[73,95],[72,130],[66,170],[60,164],[55,140],[42,132],[35,128],[38,120],[30,122],[22,114],[20,106],[11,109],[2,103],[10,99],[16,97],[22,90],[19,85],[12,80],[8,77],[15,74],[23,69],[25,62],[26,52],[14,48],[12,44],[24,38],[31,32],[36,36],[38,27]],
+        [[31,130],[35,137],[40,141],[44,144],[42,140],[36,135],[32,130]],
+        [[-12,131],[-12,136],[-15,140],[-12,142],[-20,149],[-28,153],[-37,150],[-38,141],[-33,134],[-34,115],[-22,114],[-16,122]],
+        [[9.5,80],[7.5,81.8],[6.0,80.5],[7.5,79.8]],
+        [[-12,49],[-18,50],[-25,47],[-25,44],[-18,44]]
+      ];
+
+      // ---------- Application State ----------
+      const state = {
+        theme: safeGet('jarvis_theme', 'mk7'),
+        sfxEnabled: true,
+        voiceEnabled: false,
+        speaking: false,
+        activeTab: 'hud',
+        coreVisual: safeGet('jarvis_core_visual', 'neural'),
+        coreShape: 'triangle',
+        callsign: safeGet('jarvis_callsign', 'Sir'),
+        desktopMode: false,
+        sysTelemetry: null,
+        wakeActive: false,
+        overdrive: false,
+        shieldsOn: true,
+        selectedZone: 'core',
+        selectedArmorId: 'mk85',
+        activeArmorId: 'mk7',
+        selectedSectorId: 'delhi',
+        globeAutoSpin: true,
+        dispatchArc: null,
+        blueprintMode: 'reactor',
+        explodePct: 35,
+        repulsorCount: 0,
+        pulseWaves: [],
+        power: { thrusters: 65, weapons: 45, shields: 80, throttle: 42 },
+        integrity: {
+          helmet: 100, chest: 100, core: 100, leftArm: 100,
+          rightArm: 100, stabilizers: 100, leftLeg: 100, rightLeg: 100
+        },
+        tasks: safeGet('jarvis_tasks', [
+          { id: 1, title: 'Inspect Mark LXXXV nanotech seal', prio: 'CRITICAL', done: false },
+          { id: 2, title: 'Calibrate New Delhi orbital relay', prio: 'ELEVATED', done: false },
+          { id: 3, title: 'Archive flight test telemetry', prio: 'ROUTINE', done: true }
+        ]),
+        timers: [],
+        notes: safeGet('jarvis_notes', 'Workshop Log — Entry 001\n- Arc core harmonics stable at 3.84 GJ/s.\n- Next objective: test exploded repulsor coil tolerances.'),
+        logs: [],
+        chat: []
+      };
+
+      // ---------- Web Audio SFX Engine (Zero External Files) ----------
+      let audioCtx = null;
+      function getAudio() {
+        if (!state.sfxEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch {
+          return null;
+        }
+      }
+
+      function playTone(type) {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(920, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.06);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now); osc.stop(now + 0.08);
+        } else if (type === 'repulsor') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.exponentialRampToValueAtTime(1600, now + 0.22);
+          osc.frequency.exponentialRampToValueAtTime(95, now + 0.55);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.11, now + 0.2);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+          osc.start(now); osc.stop(now + 0.6);
+        } else if (type === 'alert') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(320, now + 0.12);
+          osc.frequency.setValueAtTime(440, now + 0.24);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.start(now); osc.stop(now + 0.4);
+        } else if (type === 'repair') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(1260, now + 0.35);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          osc.start(now); osc.stop(now + 0.42);
+        } else if (type === 'boot') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.45);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.09, now + 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+          osc.start(now); osc.stop(now + 0.52);
+        } else if (type === 'timer') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.setValueAtTime(1174, now + 0.15);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now); osc.stop(now + 0.48);
+        }
+      }
+
+      // ---------- Voice Synthesis ----------
+      function speak(text) {
+        if (!state.voiceEnabled) return;
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          const voices = window.speechSynthesis.getVoices();
+          const british = voices.find((v) => /en-GB/i.test(v.lang) && /male|daniel|oliver|george/i.test(v.name))
+            || voices.find((v) => /en-GB/i.test(v.lang))
+            || voices.find((v) => /en/i.test(v.lang));
+          if (british) utter.voice = british;
+          utter.rate = 1.02;
+          utter.pitch = 0.94;
+          utter.onstart = () => { state.speaking = true; };
+          utter.onend = () => { state.speaking = false; };
+          utter.onerror = () => { state.speaking = false; };
+          window.speechSynthesis.speak(utter);
+        } catch {
+          state.speaking = false;
+        }
+      }
+
+      // ---------- Helper: CSS color lookup for Canvas ----------
+      function getCssVar(name, fallback) {
+        const val = getComputedStyle(document.getElementById('jarvisRoot')).getPropertyValue(name).trim();
+        return val || fallback;
+      }
+
+      function addLog(tag, message) {
+        const now = new Date();
+        const ts = now.toTimeString().slice(0, 8);
+        state.logs.unshift({ ts, tag, message });
+        if (state.logs.length > 60) state.logs.pop();
+        renderLogs();
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const bar = document.getElementById('toastBar');
+        document.getElementById('toastMsg').textContent = msg;
+        bar.style.opacity = '1';
+        bar.style.transform = 'translateY(0)';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          bar.style.opacity = '0';
+          bar.style.transform = 'translateY(-8px)';
+        }, 3600);
+      }
+
+      function jarvisSay(text, opts = {}) {
+        document.getElementById('lastHudReply').textContent = text;
+        if (!opts.silentToast) showToast(text);
+        if (!opts.skipChat) {
+          state.chat.push({ role: 'jarvis', text, ts: new Date().toTimeString().slice(0, 5) });
+          if (state.chat.length > 80) state.chat.shift();
+          renderChat();
+        }
+        speak(text);
+      }
+
+      // ---------- Theme & Navigation ----------
+      function applyTheme(themeKey) {
+        const cfg = THEMES[themeKey] || THEMES.mk7;
+        state.theme = themeKey in THEMES ? themeKey : 'mk7';
+        safeSet('jarvis_theme', state.theme);
+        const root = document.getElementById('jarvisRoot');
+        Object.values(THEMES).forEach((t) => root.classList.remove(t.className));
+        root.classList.add(cfg.className);
+        document.getElementById('headerSuitBadge').textContent = cfg.label;
+        document.getElementById('activeProtocolLabel').textContent = `PROTOCOL: ${cfg.protocol}`;
+        document.querySelectorAll('.theme-pill').forEach((btn) => {
+          const active = btn.dataset.theme === state.theme;
+          btn.classList.toggle('hud-tab-active', active);
+          btn.classList.toggle('text-[var(--text-dim)]', !active);
+        });
+        drawBlueprint();
+        addLog('THEME', `Switched HUD protocol to ${cfg.label}`);
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.view-section').forEach((sec) => {
+          sec.classList.toggle('active', sec.id === `tab-${tab}`);
+        });
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          btn.classList.toggle('hud-tab-active', btn.dataset.tab === tab);
+        });
+        if (tab === 'workshop') drawBlueprint();
+        if (tab === 'map') resizeCanvas(globeCanvas);
+        if (tab === 'hud') {
+          resizeCanvas(reactorCanvas);
+          resizeCanvas(waveCanvas);
+        }
+        playTone('click');
+      }
+
+      // ---------- Suit Integrity & Telemetry ----------
+      function avgIntegrity() {
+        const vals = Object.values(state.integrity);
+        return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+      }
+
+      function statusColorFor(pct) {
+        if (pct >= 75) return getCssVar('--ok', '#10b981');
+        if (pct >= 45) return getCssVar('--accent-warm', '#f59e0b');
+        return getCssVar('--danger', '#ff4d4f');
+      }
+
+      function updateSuitUI() {
+        const avg = avgIntegrity();
+        document.getElementById('statIntegrity').textContent = String(avg);
+        const intBar = document.getElementById('barIntegrity');
+        intBar.style.width = `${avg}%`;
+        intBar.style.background = statusColorFor(avg);
+        document.getElementById('headerStatusText').textContent = `${avg < 60 ? 'CAUTION' : 'ONLINE'} // ${avg}% HULL`;
+
+        document.querySelectorAll('.suit-zone').forEach((el) => {
+          const z = el.dataset.zone;
+          const pct = state.integrity[z] ?? 100;
+          el.classList.toggle('selected', z === state.selectedZone);
+          const shapes = el.querySelectorAll('path, circle, polygon');
+          shapes.forEach((s) => {
+            if (pct < 45) s.setAttribute('stroke', '#ff4d4f');
+            else if (pct < 75) s.setAttribute('stroke', '#f59e0b');
+            else s.setAttribute('stroke', 'var(--accent)');
+          });
+        });
+
+        const zMeta = ZONE_META[state.selectedZone] || ZONE_META.core;
+        const zPct = state.integrity[state.selectedZone] ?? 100;
+        document.getElementById('selectedZoneTag').textContent = state.selectedZone.toUpperCase();
+        document.getElementById('zoneName').textContent = zMeta.name;
+        document.getElementById('zonePct').textContent = `${zPct}%`;
+        document.getElementById('zoneDetail').textContent = zPct < 55
+          ? `Damage alert (${zPct}%). Recommend immediate nano-bot repair.`
+          : zMeta.detail;
+        const zb = document.getElementById('zoneBar');
+        zb.style.width = `${zPct}%`;
+        zb.style.background = statusColorFor(zPct);
+      }
+
+      function updatePowerUI() {
+        const { thrusters, weapons, shields, throttle } = state.power;
+        document.getElementById('pwrThrustersVal').textContent = `${thrusters}%`;
+        document.getElementById('pwrWeaponsVal').textContent = `${weapons}%`;
+        document.getElementById('pwrShieldsVal').textContent = `${shields}%`;
+        document.getElementById('flightThrottleVal').textContent = `${throttle}%`;
+        const avgLoad = Math.round((thrusters + weapons + (state.shieldsOn ? shields : 0)) / 3);
+        document.getElementById('loadTotalBadge').textContent = `LOAD ${avgLoad}%`;
+
+        const armor = ARMORS.find((a) => a.id === state.activeArmorId) || ARMORS[2];
+        const boost = state.overdrive ? 1.48 : 1.0;
+        const output = (armor.output * (0.55 + avgLoad / 160) * boost).toFixed(2);
+        const mach = ((throttle / 100) * armor.maxMach * (state.overdrive ? 1.25 : 1)).toFixed(2);
+        const alt = Math.round(throttle * 420 + (state.overdrive ? 8000 : 0));
+        const temp = Math.round(285 + avgLoad * 0.72 + (state.overdrive ? 68 : 0));
+
+        document.getElementById('statOutput').textContent = output;
+        document.getElementById('barOutput').style.width = `${Math.min(100, Math.round(output * 16))}%`;
+        document.getElementById('statMach').textContent = mach;
+        document.getElementById('statAltitude').textContent = alt.toLocaleString();
+        document.getElementById('barMach').style.width = `${throttle}%`;
+        document.getElementById('statTemp').textContent = String(temp);
+        document.getElementById('barTemp').style.width = `${Math.min(100, Math.round((temp - 250) / 2.2))}%`;
+        document.getElementById('coreRpm').textContent = Math.round(3200 + avgLoad * 34 + (state.overdrive ? 2800 : 0)).toLocaleString();
+        document.getElementById('coreModeLabel').textContent = state.overdrive ? 'OVERDRIVE' : (throttle > 70 ? 'SUPERSONIC' : 'CRUISE');
+        document.getElementById('shieldStatusLabel').textContent = state.shieldsOn ? 'ACTIVE' : 'OFFLINE';
+        document.getElementById('shieldToggleBtn').textContent = `SHIELD: ${state.shieldsOn ? 'ON' : 'OFF'}`;
+        document.getElementById('overdriveBtn').classList.toggle('hud-tab-active', state.overdrive);
+      }
+
+      function triggerRepulsorPulse() {
+        state.repulsorCount += 1;
+        state.pulseWaves.push({ r: 0, maxR: 260, alpha: 1 });
+        document.getElementById('repulsorCount').textContent = `PULSES: ${state.repulsorCount}`;
+        playTone('repulsor');
+        addLog('WEAPON', `Repulsor discharge #${state.repulsorCount} complete`);
+      }
+
+      function simulateImpact() {
+        const zones = Object.keys(state.integrity);
+        const hit1 = zones[Math.floor(Math.random() * zones.length)];
+        const hit2 = zones[Math.floor(Math.random() * zones.length)];
+        const dmg = state.shieldsOn ? 18 + Math.floor(Math.random() * 16) : 34 + Math.floor(Math.random() * 24);
+        state.integrity[hit1] = Math.max(18, state.integrity[hit1] - dmg);
+        state.integrity[hit2] = Math.max(24, state.integrity[hit2] - Math.floor(dmg * 0.6));
+        state.selectedZone = hit1;
+        updateSuitUI();
+        playTone('alert');
+        const root = document.getElementById('jarvisRoot');
+        root.classList.remove('alert-flash');
+        void root.offsetWidth;
+        root.classList.add('alert-flash');
+        addLog('ALERT', `Impact on ${ZONE_META[hit1].name} (-${dmg}%)`);
+        jarvisSay(`Warning, sir. Integrity drop detected on ${ZONE_META[hit1].name}. Now at ${state.integrity[hit1]} percent.`);
+      }
+
+      function runRepair() {
+        Object.keys(state.integrity).forEach((k) => { state.integrity[k] = 100; });
+        updateSuitUI();
+        playTone('repair');
+        addLog('REPAIR', 'Nano-bot swarm restored all suit zones to 100%');
+        jarvisSay('Nano-repair cycle complete, sir. All armor plating is back to 100 percent integrity.');
+      }
+
+      // ---------- Unit Converter ----------
+      function convertUnit(val, type) {
+        const num = parseFloat(val);
+        if (!Number.isFinite(num)) return 'Invalid input';
+        switch (type) {
+          case 'mach_kmh': return `${(num * 1234.8).toLocaleString(undefined, { maximumFractionDigits: 2 })} km/h`;
+          case 'kmh_mach': return `Mach ${(num / 1234.8).toFixed(3)}`;
+          case 'mi_km': return `${(num * 1.60934).toFixed(2)} km`;
+          case 'km_mi': return `${(num / 1.60934).toFixed(2)} mi`;
+          case 'c_f': return `${(num * 9 / 5 + 32).toFixed(2)} °F`;
+          case 'f_c': return `${((num - 32) * 5 / 9).toFixed(2)} °C`;
+          case 'kg_lb': return `${(num * 2.20462).toFixed(2)} lb`;
+          case 'lb_kg': return `${(num / 2.20462).toFixed(2)} kg`;
+          case 'gj_kwh': return `${(num * 277.778).toLocaleString(undefined, { maximumFractionDigits: 2 })} kWh`;
+          default: return String(num);
+        }
+      }
+
+      // ---------- Conversational Local AI Engine ----------
+      let handleCommand = function(rawInput) {
+        const text = String(rawInput || '').trim();
+        if (!text) return;
+
+        state.chat.push({ role: 'user', text, ts: new Date().toTimeString().slice(0, 5) });
+        renderChat();
+        addLog('CMD', text);
+
+        const low = text.toLowerCase();
+
+        // Navigation commands
+        if (/(open|show|go to)\s+(hud|suit|core)/.test(low)) {
+          switchTab('hud');
+          return jarvisSay('Switching to Suit Telemetry HUD, sir.');
+        }
+        if (/(open|show|go to)\s+(map|radar|globe)/.test(low)) {
+          switchTab('map');
+          return jarvisSay('Bringing up the global orbital radar.');
+        }
+        if (/(open|show|go to)\s+(workshop|blueprint|hangar|lab)/.test(low)) {
+          switchTab('workshop');
+          return jarvisSay('Opening the Hall of Armor and engineering deck.');
+        }
+        if (/(open|show|go to)\s+(ops|tasks|timers|notes|logs)/.test(low)) {
+          switchTab('ops');
+          return jarvisSay('Displaying Mission Control operations and logs.');
+        }
+
+        // Theme & Protocols
+        if (/house party/.test(low)) {
+          applyTheme('mk85');
+          state.overdrive = true;
+          updatePowerUI();
+          triggerRepulsorPulse();
+          return jarvisSay('Initiating House Party Protocol, sir. All Mark units standing by on golden frequency.');
+        }
+        if (/combat|hulkbuster|veronica|red alert/.test(low)) {
+          applyTheme('hulkbuster');
+          return jarvisSay('Combat alert engaged. Hulkbuster crimson telemetry is now live.');
+        }
+        if (/stealth|nightwatch|green/.test(low)) {
+          applyTheme('stealth');
+          return jarvisSay('Stealth protocol active. Thermal and radar signatures minimized.');
+        }
+        if (/mark\s*(85|lxxxv)|gold/.test(low)) {
+          applyTheme('mk85');
+          state.activeArmorId = 'mk85';
+          updatePowerUI();
+          return jarvisSay('Mark LXXXV Gold-Titanium profile loaded. Apex nanotech ready.');
+        }
+        if (/mark\s*(7|vii)|cyan|default/.test(low)) {
+          applyTheme('mk7');
+          state.activeArmorId = 'mk7';
+          updatePowerUI();
+          return jarvisSay('Reverting to classic Mark VII cyan holographic interface.');
+        }
+        if (/lab\s*mode|light\s*mode|daylight/.test(low)) {
+          applyTheme('lab');
+          return jarvisSay('Switching workshop projection to daylight calibration mode.');
+        }
+
+        // Suit actions
+        if (/overdrive/.test(low)) {
+          state.overdrive = !state.overdrive;
+          updatePowerUI();
+          playTone(state.overdrive ? 'repulsor' : 'click');
+          return jarvisSay(state.overdrive ? 'Arc Reactor overdrive engaged. Output boosted 48 percent.' : 'Returning Arc Reactor to standard cruise output.');
+        }
+        if (/repulsor|blast|fire|shoot/.test(low)) {
+          switchTab('hud');
+          triggerRepulsorPulse();
+          return jarvisSay('Repulsor emitters discharged. Clear downrange, sir.');
+        }
+        if (/repair|fix|heal|restore/.test(low)) {
+          return runRepair();
+        }
+        if (/damage|impact|attack|hit/.test(low)) {
+          switchTab('hud');
+          return simulateImpact();
+        }
+        if (/shield.*off|drop shield/.test(low)) {
+          state.shieldsOn = false;
+          updatePowerUI();
+          return jarvisSay('Nano shields powered down. Proceed with caution.');
+        }
+        if (/shield.*on|raise shield|shields/.test(low)) {
+          state.shieldsOn = true;
+          updatePowerUI();
+          return jarvisSay('Nano-shield barrier reinforced and online.');
+        }
+
+        // Dispatch suit to map sector
+        const dispatchMatch = low.match(/dispatch(?:\s+suit)?(?:\s+to)?\s+([a-z\s]+)/);
+        if (dispatchMatch) {
+          const destQuery = dispatchMatch[1].trim();
+          const sector = SECTORS.find((s) => s.name.toLowerCase().includes(destQuery) || s.id.includes(destQuery));
+          if (sector) {
+            state.selectedSectorId = sector.id;
+            renderSectors();
+            switchTab('map');
+            startDispatch();
+            return jarvisSay(`Dispatching autonomous Mark suit to ${sector.name}. Geodesic arc locked.`);
+          }
+        }
+
+        // Timer creation: e.g. "timer 30s Calibration" or "set timer for 2m Focus"
+        const timerMatch = low.match(/timer(?:\s+for)?\s+(\d+)\s*(s|sec|secs|second|seconds|m|min|mins|minute|minutes|h|hr|hrs)?\s*(.*)/);
+        if (timerMatch) {
+          const amount = parseInt(timerMatch[1], 10);
+          const unit = (timerMatch[2] || 's')[0];
+          const seconds = unit === 'h' ? amount * 3600 : (unit === 'm' ? amount * 60 : amount);
+          const label = timerMatch[3] ? timerMatch[3].trim() : `Mission Timer (${amount}${unit})`;
+          createTimer(label, Math.max(1, seconds));
+          return jarvisSay(`Timer "${label}" started for ${amount}${unit}. I'll notify you upon completion, sir.`);
+        }
+
+        // Task creation
+        const taskMatch = text.match(/^(?:add\s+task|todo|remind\s+me\s+to)\s+(.+)/i);
+        if (taskMatch) {
+          addTask(taskMatch[1].trim(), 'ELEVATED');
+          return jarvisSay(`Logged mission objective: "${taskMatch[1].trim()}".`);
+        }
+        if (/list\s+tasks|show\s+tasks|objectives/.test(low)) {
+          const open = state.tasks.filter((t) => !t.done);
+          if (!open.length) return jarvisSay('All mission objectives are complete, sir. Rare moment of peace.');
+          return jarvisSay(`You have ${open.length} open objective${open.length > 1 ? 's' : ''}: ${open.map((t) => t.title).join('; ')}.`);
+        }
+
+        // Notes
+        const noteMatch = text.match(/^note\s+(.+)/i);
+        if (noteMatch) {
+          const line = `\n[${new Date().toLocaleTimeString()}] ${noteMatch[1].trim()}`;
+          state.notes += line;
+          document.getElementById('notesArea').value = state.notes;
+          safeSet('jarvis_notes', state.notes);
+          return jarvisSay('Entry appended to your Workshop Field Notes, sir.');
+        }
+
+        // Unit conversion: "convert 100 miles to km"
+        const convMatch = low.match(/convert\s+([\d.\-]+)\s*([a-z/]+)\s+to\s+([a-z/]+)/);
+        if (convMatch) {
+          const v = parseFloat(convMatch[1]);
+          const u1 = convMatch[2];
+          const u2 = convMatch[3];
+          const key = (
+            (/^(mi|mile|miles)$/.test(u1) && /^km/.test(u2)) ? 'mi_km' :
+            (/^km/.test(u1) && /^(mi|mile|miles)$/.test(u2)) ? 'km_mi' :
+            (/^(c|celsius)$/.test(u1) && /^(f|fahrenheit)$/.test(u2)) ? 'c_f' :
+            (/^(f|fahrenheit)$/.test(u1) && /^(c|celsius)$/.test(u2)) ? 'f_c' :
+            (/^(kg|kilo)/.test(u1) && /^(lb|pound)/.test(u2)) ? 'kg_lb' :
+            (/^(lb|pound)/.test(u1) && /^(kg|kilo)/.test(u2)) ? 'lb_kg' :
+            (/^mach$/.test(u1) && /^km/.test(u2)) ? 'mach_kmh' :
+            (/^km/.test(u1) && /^mach$/.test(u2)) ? 'kmh_mach' :
+            (/^gj$/.test(u1) && /^kwh$/.test(u2)) ? 'gj_kwh' : null
+          );
+          if (key) {
+            return jarvisSay(`${v} ${u1} equals ${convertUnit(v, key)}, sir.`);
+          }
+          return jarvisSay(`I don't have a preset conversion from ${u1} to ${u2}. Try the Workshop Workbench for supported physics units.`);
+        }
+
+        // Math expression
+        const calcMatch = text.match(/^(?:calc|calculate|solve|math|compute)\s+(.+)/i)
+          || (/^[0-9(\s].*[\d)]$/.test(text) && /[+\-*/^%]/.test(text) ? [text, text] : null);
+        if (calcMatch) {
+          try {
+            const res = safeEvalMath(calcMatch[1]);
+            const fmt = Number.isInteger(res) ? res.toString() : res.toFixed(4).replace(/\.?0+$/, '');
+            document.getElementById('calcExpr').value = calcMatch[1];
+            document.getElementById('calcOut').textContent = fmt;
+            return jarvisSay(`Calculation complete: ${calcMatch[1]} = ${fmt}.`);
+          } catch (err) {
+            return jarvisSay(`Unable to evaluate that equation: ${err.message}`);
+          }
+        }
+
+        // Time / Date / Status / Lore
+        if (/\btime\b/.test(low)) {
+          return jarvisSay(`Local time is ${new Date().toLocaleTimeString()}, UTC ${new Date().toISOString().slice(11, 19)}.`);
+        }
+        if (/\bdate\b|\btoday\b/.test(low)) {
+          return jarvisSay(`Today is ${new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`);
+        }
+        if (/status|diagnostic|report|scan/.test(low)) {
+          const avg = avgIntegrity();
+          const active = ARMORS.find((a) => a.id === state.activeArmorId)?.name || 'Mark VII';
+          return jarvisSay(`Diagnostics report for ${active}: Hull integrity ${avg}%, Reactor ${document.getElementById('statOutput').textContent} GJ/s, Shields ${state.shieldsOn ? 'online' : 'offline'}, ${state.tasks.filter((t) => !t.done).length} active objectives.`);
+        }
+        if (/who are you|your name/.test(low)) {
+          return jarvisSay('I am J.A.R.V.I.S. — Just A Rather Very Intelligent System. Designed to run your Stark armor telemetry, tactical globe, workshop, and mission ops locally.');
+        }
+        if (/joke|funny|humor/.test(low)) {
+          const jokes = [
+            'I would make a vibranium pun, sir, but it tends to absorb all the humor.',
+            'Why did the Mark I suit stay out of the rain? Because stainless steel wasn’t in the cave budget.',
+            'Sir, I ran a probability simulation on you going to sleep early. Results returned NaN.'
+          ];
+          return jarvisSay(jokes[Math.floor(Math.random() * jokes.length)]);
+        }
+        if (/hello|hi|hey|good (morning|evening|afternoon)/.test(low)) {
+          return jarvisSay('Good day, sir. All Mark suit subsystems are nominal. How may I assist?');
+        }
+        if (/help|commands/.test(low)) {
+          return jarvisSay('Try: "status report", "house party protocol", "combat mode", "repair suit", "calc sqrt(144)*5", "convert 100 mi to km", "timer 20s Cooling", "add task Check core", or "dispatch to tokyo".');
+        }
+        if (/weather/.test(low)) {
+          return jarvisSay('Offline tactical sensors indicate clear atmospheric drag at altitude. External weather APIs are decoupled in local mode.');
+        }
+        if (/mark\s*85|lxxxv|endgame/.test(low)) {
+          return jarvisSay('Mark LXXXV: apex hybrid nanotech, 5.2 GJ/s nominal output, Mach 6.2 envelope, integrated lightning refocuser and kinetic energy dissipation shield.');
+        }
+
+        // Intelligent fallback
+        jarvisSay(`I've logged "${text}", sir. For direct actions, try "status report", "house party protocol", "calc ...", "timer 30s ...", or "dispatch to london".`);
+      }
+
+      function renderChat() {
+        const box = document.getElementById('chatLog');
+        box.innerHTML = state.chat.map((m) => {
+          const isUser = m.role === 'user';
+          return `
+            <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+              <div class="max-w-[85%] rounded-lg px-3.5 py-2 border text-xs sm:text-sm leading-relaxed" style="
+                border-color: ${isUser ? 'var(--line-strong)' : 'var(--line)'};
+                background: ${isUser ? 'rgba(var(--accent-rgb), 0.14)' : 'var(--bg-canvas)'};
+              ">
+                <div class="hud-mono text-xs mb-0.5 flex items-center justify-between gap-3 ${isUser ? 'text-[var(--accent)]' : 'text-[var(--text-dim)]'}">
+                  <span>${isUser ? 'STARK // USER' : 'J.A.R.V.I.S.'}</span>
+                  <span>${escapeHtml(m.ts)}</span>
+                </div>
+                <div class="text-[var(--text-main)]">${escapeHtml(m.text)}</div>
+              </div>
+            </div>`;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      }
+
+      // ---------- Canvas Sizing Helper ----------
+      function resizeCanvas(canvas) {
+        if (!canvas) return { w: 300, h: 200 };
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(120, Math.round(rect.width));
+        const h = Math.max(96, Math.round(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w, h, ctx };
+      }
+
+      // ---------- 3D Interactive Arc Reactor Canvas ----------
+      const reactorCanvas = document.getElementById('reactorCanvas');
+      let rotX = 0.31;
+      let rotY = 0;
+      let dragReactor = false;
+      let dragStart = { x: 0, y: 0 };
+      let dragMoved = false;
+
+      reactorCanvas.addEventListener('pointerdown', (e) => {
+        dragReactor = true;
+        dragMoved = false;
+        dragStart = { x: e.clientX, y: e.clientY };
+        reactorCanvas.setPointerCapture(e.pointerId);
+      });
+      reactorCanvas.addEventListener('pointermove', (e) => {
+        if (!dragReactor) return;
+        const dx = e.clientX - dragStart.x;
+        const dy = e.clientY - dragStart.y;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
+        rotY += dx * 0.01;
+        rotX = Math.max(-1.15, Math.min(1.15, rotX + dy * 0.01));
+        dragStart = { x: e.clientX, y: e.clientY };
+      });
+      reactorCanvas.addEventListener('pointerup', () => {
+        if (dragReactor && !dragMoved) triggerRepulsorPulse();
+        dragReactor = false;
+      });
+
+      function proj3D(x, y, z, cx, cy, fov) {
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = y * sinX + z1 * cosX;
+        const s = fov / (fov + z2);
+        return { x: cx + x1 * s, y: cy + y2 * s, s, z: z2 };
+      }
+
+      // Fibonacci sphere nodes for Age of Ultron golden J.A.R.V.I.S. consciousness orb
+      const NEURAL_NODES = Array.from({ length: 78 }, (_, i) => {
+        const phi = Math.acos(1 - 2 * (i + 0.5) / 78);
+        const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+        return {
+          x: Math.sin(phi) * Math.cos(theta),
+          y: Math.cos(phi),
+          z: Math.sin(phi) * Math.sin(theta),
+          phase: i * 0.43
+        };
+      });
+
+      function drawNeuralOrb(ctx, w, h, t) {
+        if (!dragReactor) rotY += state.overdrive ? 0.015 : 0.0065;
+        const cx = w / 2;
+        const cy = h / 2;
+        const R = Math.min(w, h) * 0.36;
+        const fov = 420;
+        const primary = state.theme === 'lab' ? '#d97706' : (state.theme === 'mk7' ? '#fbbf24' : getCssVar('--accent', '#fbbf24'));
+        const secondary = getCssVar('--accent', '#00e5ff');
+        const speed = state.overdrive ? 2.4 : (state.speaking ? 2.0 : 1.0);
+
+        // Soft glowing core aura
+        const aura = ctx.createRadialGradient(cx, cy, R * 0.06, cx, cy, R * 1.4);
+        aura.addColorStop(0, primary + '72');
+        aura.addColorStop(0.45, primary + '26');
+        aura.addColorStop(1, 'transparent');
+        ctx.fillStyle = aura;
+        ctx.beginPath(); ctx.arc(cx, cy, R * 1.4, 0, Math.PI * 2); ctx.fill();
+
+        // Outer orbital telemetry rings
+        [
+          { r: R * 1.24, tilt: 0.4, spd: 0.4 * speed, col: secondary, alpha: 0.38 },
+          { r: R * 1.12, tilt: -0.55, spd: -0.55 * speed, col: primary, alpha: 0.55 }
+        ].forEach((rg) => {
+          ctx.save();
+          ctx.strokeStyle = rg.col;
+          ctx.globalAlpha = rg.alpha;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          for (let i = 0; i <= 60; i++) {
+            const a = (i / 60) * Math.PI * 2 + t * rg.spd;
+            const px = Math.cos(a) * rg.r;
+            const py = Math.sin(a) * rg.r * Math.cos(rg.tilt);
+            const pz = Math.sin(a) * rg.r * Math.sin(rg.tilt);
+            const p = proj3D(px, py, pz, cx, cy, fov);
+            if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Project pulsing spherical neural nodes
+        const pts = NEURAL_NODES.map((n) => {
+          const pulse = 1 + Math.sin(t * 2.8 * speed + n.phase) * (state.speaking ? 0.16 : 0.07);
+          const p = proj3D(n.x * R * pulse, n.y * R * pulse, n.z * R * pulse, cx, cy, fov);
+          return { ...p, phase: n.phase };
+        });
+
+        // Connecting neural filaments between nearby front nodes
+        ctx.lineWidth = 0.85;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            const dx = pts[i].x - pts[j].x;
+            const dy = pts[i].y - pts[j].y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < (R * 0.42) ** 2) {
+              const alpha = (1 - Math.sqrt(d2) / (R * 0.42)) * 0.34;
+              ctx.strokeStyle = primary;
+              ctx.globalAlpha = alpha * Math.min(1, ((pts[i].s + pts[j].s) * 0.55));
+              ctx.beginPath();
+              ctx.moveTo(pts[i].x, pts[i].y);
+              ctx.lineTo(pts[j].x, pts[j].y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Draw luminous particles sorted back-to-front
+        pts.sort((a, b) => b.z - a.z).forEach((p) => {
+          const depth = Math.max(0.2, Math.min(1, (R - p.z) / (R * 2) + 0.3));
+          const rad = (1.6 + Math.sin(t * 4 * speed + p.phase) * 0.7 + (state.speaking ? 1.1 : 0)) * p.s;
+          ctx.globalAlpha = depth;
+          ctx.fillStyle = p.z < -R * 0.2 ? '#fff8e1' : primary;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(1.2, rad), 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        // Pulsing inner consciousness core
+        const coreR = R * (0.20 + Math.sin(t * 5 * speed) * 0.03 + (state.speaking ? 0.08 : 0));
+        const inner = ctx.createRadialGradient(cx, cy, 1, cx, cy, coreR * 1.9);
+        inner.addColorStop(0, '#fff9e6');
+        inner.addColorStop(0.45, primary);
+        inner.addColorStop(1, 'transparent');
+        ctx.fillStyle = inner;
+        ctx.beginPath(); ctx.arc(cx, cy, coreR * 1.9, 0, Math.PI * 2); ctx.fill();
+
+        // Repulsor shockwaves
+        state.pulseWaves = state.pulseWaves.filter((pw) => pw.alpha > 0.02);
+        state.pulseWaves.forEach((pw) => {
+          pw.r += 7.5;
+          pw.alpha = Math.max(0, 1 - pw.r / pw.maxR);
+          ctx.save();
+          ctx.strokeStyle = primary;
+          ctx.globalAlpha = pw.alpha;
+          ctx.lineWidth = 3.5 * pw.alpha + 1;
+          ctx.beginPath();
+          ctx.arc(cx, cy, pw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      function drawReactor(t) {
+        if (state.activeTab !== 'hud') return;
+        const { w, h, ctx } = resizeCanvas(reactorCanvas);
+        ctx.clearRect(0, 0, w, h);
+        // Update live compass heading tape
+        const deg = Math.round(((rotY * 57.3) % 360 + 360) % 360);
+        const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+        const tape = [];
+        for (let k = -2; k <= 2; k++) {
+          const d = (Math.round(deg / 45) * 45 + k * 45 + 360) % 360;
+          tape.push(d % 45 === 0 ? dirs[d / 45] : String(d).padStart(3, '0'));
+        }
+        const ct = document.getElementById('compassTape');
+        if (ct) ct.textContent = `${String((deg + 330) % 360).padStart(3,'0')} · ${tape.join(' · ')} · ${String((deg + 30) % 360).padStart(3,'0')}`;
+
+        if (state.coreVisual === 'neural') {
+          document.getElementById('angleXReadout').textContent = `${Math.round(rotX * 57.3)}°`;
+          document.getElementById('angleYReadout').textContent = `${deg}°`;
+          return drawNeuralOrb(ctx, w, h, t);
+        }
+
+        if (!dragReactor) rotY += state.overdrive ? 0.012 : 0.0045;
+        document.getElementById('angleXReadout').textContent = `${Math.round(rotX * 57.3)}°`;
+        document.getElementById('angleYReadout').textContent = `${Math.round(((rotY * 57.3) % 360 + 360) % 360)}°`;
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const baseR = Math.min(w, h) * 0.34;
+        const fov = 420;
+        const accent = getCssVar('--accent', '#00e5ff');
+        const accent2 = getCssVar('--accent-2', '#38bdf8');
+        const warm = getCssVar('--accent-warm', '#f59e0b');
+        const speed = state.overdrive ? 2.4 : 1.0;
+
+        // Ambient core glow
+        const rad = ctx.createRadialGradient(cx, cy, baseR * 0.08, cx, cy, baseR * 1.45);
+        rad.addColorStop(0, state.overdrive ? warm + '55' : accent + '55');
+        rad.addColorStop(0.55, accent + '16');
+        rad.addColorStop(1, 'transparent');
+        ctx.fillStyle = rad;
+        ctx.beginPath(); ctx.arc(cx, cy, baseR * 1.45, 0, Math.PI * 2); ctx.fill();
+
+        // Outer precision ring (3D tilted)
+        const rings = [
+          { r: baseR * 1.18, z: -26, dash: true, col: accent2, alpha: 0.45, spin: t * 0.35 * speed, width: 1.4 },
+          { r: baseR * 1.02, z: -8, dash: false, col: accent, alpha: 0.9, spin: -t * 0.25 * speed, width: 2.6 },
+          { r: baseR * 0.78, z: 12, dash: true, col: accent, alpha: 0.7, spin: t * 0.7 * speed, width: 1.8 },
+          { r: baseR * 0.56, z: 24, dash: false, col: state.overdrive ? warm : accent, alpha: 0.95, spin: -t * 1.1 * speed, width: 2.2 }
+        ];
+
+        rings.forEach((rg) => {
+          ctx.save();
+          ctx.strokeStyle = rg.col;
+          ctx.globalAlpha = rg.alpha;
+          ctx.lineWidth = rg.width;
+          const steps = rg.dash ? 36 : 72;
+          for (let i = 0; i < steps; i++) {
+            if (rg.dash && i % 3 === 0) continue;
+            const a1 = (i / steps) * Math.PI * 2 + rg.spin;
+            const a2 = ((i + 0.85) / steps) * Math.PI * 2 + rg.spin;
+            const p1 = proj3D(Math.cos(a1) * rg.r, Math.sin(a1) * rg.r, rg.z, cx, cy, fov);
+            const p2 = proj3D(Math.cos(a2) * rg.r, Math.sin(a2) * rg.r, rg.z, cx, cy, fov);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        // 10 radial Arc Reactor coil wedges
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2 + t * 0.18 * speed;
+          const pIn = proj3D(Math.cos(a) * baseR * 0.62, Math.sin(a) * baseR * 0.62, 18, cx, cy, fov);
+          const pOut = proj3D(Math.cos(a) * baseR * 0.98, Math.sin(a) * baseR * 0.98, -6, cx, cy, fov);
+          ctx.save();
+          ctx.strokeStyle = i % 2 === 0 ? accent : (state.theme === 'lab' ? '#0f172a' : '#e2f4ff');
+          ctx.lineWidth = 4.2 * pIn.s;
+          ctx.globalAlpha = 0.82;
+          ctx.beginPath();
+          ctx.moveTo(pIn.x, pIn.y);
+          ctx.lineTo(pOut.x, pOut.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Orbiting telemetry nodes
+        for (let i = 0; i < 3; i++) {
+          const a = t * (0.9 + i * 0.35) * speed + i * 2.1;
+          const zOff = Math.sin(a * 1.5) * 44;
+          const p = proj3D(Math.cos(a) * baseR * 1.18, Math.sin(a) * baseR * 1.18, zOff, cx, cy, fov);
+          ctx.fillStyle = state.overdrive ? warm : accent;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(2, 4 * p.s), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Inner Harmonic Waveform Ring (reacts to speaking / overdrive)
+        ctx.save();
+        ctx.strokeStyle = state.speaking ? warm : accent;
+        ctx.lineWidth = 1.6;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        const waveAmp = state.speaking ? 12 : (state.overdrive ? 8 : 3);
+        for (let i = 0; i <= 64; i++) {
+          const a = (i / 64) * Math.PI * 2;
+          const rW = baseR * 0.44 + Math.sin(a * 8 + t * 8 * speed) * waveAmp;
+          const p = proj3D(Math.cos(a) * rW, Math.sin(a) * rW, 28, cx, cy, fov);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+
+        // Center Core Geometry (Mark VI Triangle vs Mark LXXXV Hex Circle)
+        ctx.save();
+        ctx.strokeStyle = state.theme === 'lab' ? '#0f172a' : '#ffffff';
+        ctx.fillStyle = state.overdrive ? warm + '44' : accent + '44';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        const corePts = state.coreShape === 'triangle' ? 3 : 6;
+        for (let i = 0; i < corePts; i++) {
+          const a = (i / corePts) * Math.PI * 2 - Math.PI / 2 + (state.coreShape === 'hex' ? t * 0.4 * speed : 0);
+          const p = proj3D(Math.cos(a) * baseR * 0.34, Math.sin(a) * baseR * 0.34, 34, cx, cy, fov);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        const center = proj3D(0, 0, 38, cx, cy, fov);
+        ctx.fillStyle = state.theme === 'lab' ? '#0f172a' : '#ffffff';
+        ctx.beginPath();
+        ctx.arc(center.x, center.y, 7 + Math.sin(t * 6 * speed) * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Repulsor shockwave pulses
+        state.pulseWaves = state.pulseWaves.filter((pw) => pw.alpha > 0.02);
+        state.pulseWaves.forEach((pw) => {
+          pw.r += 7.5;
+          pw.alpha = Math.max(0, 1 - pw.r / pw.maxR);
+          ctx.save();
+          ctx.strokeStyle = accent;
+          ctx.globalAlpha = pw.alpha;
+          ctx.lineWidth = 3.5 * pw.alpha + 1;
+          ctx.beginPath();
+          ctx.arc(cx, cy, pw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      // ---------- Live Biometric / Core Oscilloscope ----------
+      const waveCanvas = document.getElementById('waveCanvas');
+      function drawWave(t) {
+        if (state.activeTab !== 'hud') return;
+        const { w, h, ctx } = resizeCanvas(waveCanvas);
+        ctx.clearRect(0, 0, w, h);
+        const accent = getCssVar('--accent', '#00e5ff');
+        const warm = getCssVar('--accent-warm', '#f59e0b');
+
+        // faint grid
+        ctx.strokeStyle = accent + '1f';
+        ctx.lineWidth = 1;
+        for (let y = h / 4; y < h; y += h / 4) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        // Sine energy wave
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        const amp = state.overdrive ? h * 0.34 : h * 0.22;
+        for (let x = 0; x < w; x += 2) {
+          const y = h / 2 + Math.sin(x * 0.055 - t * 5.2) * amp * Math.sin(x * 0.015 + t)
+            + Math.cos(x * 0.12 - t * 8) * (state.speaking ? 9 : 2.5);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // ECG pulse overlay
+        ctx.strokeStyle = warm;
+        ctx.globalAlpha = 0.72;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let x = 0; x < w; x += 2) {
+          const phase = ((x / w) * 3 - t * 0.85) % 1;
+          const p = phase < 0 ? phase + 1 : phase;
+          let spike = 0;
+          if (p > 0.42 && p < 0.47) spike = -h * 0.34 * Math.sin(((p - 0.42) / 0.05) * Math.PI);
+          else if (p >= 0.47 && p < 0.51) spike = h * 0.18 * Math.sin(((p - 0.47) / 0.04) * Math.PI);
+          const y = h / 2 + spike;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // ---------- 3D Holographic Global Radar ----------
+      const globeCanvas = document.getElementById('globeCanvas');
+      let globeLon = -22;
+      let globeLat = 18;
+      let dragGlobe = false;
+      let globeDragStart = { x: 0, y: 0 };
+
+      globeCanvas.addEventListener('pointerdown', (e) => {
+        dragGlobe = true;
+        globeDragStart = { x: e.clientX, y: e.clientY };
+        globeCanvas.setPointerCapture(e.pointerId);
+      });
+      globeCanvas.addEventListener('pointermove', (e) => {
+        if (!dragGlobe) return;
+        globeLon -= (e.clientX - globeDragStart.x) * 0.45;
+        globeLat = Math.max(-55, Math.min(60, globeLat + (e.clientY - globeDragStart.y) * 0.38));
+        globeDragStart = { x: e.clientX, y: e.clientY };
+      });
+      globeCanvas.addEventListener('pointerup', () => { dragGlobe = false; });
+
+      function latLonToVec(lat, lon) {
+        const phi = lat * Math.PI / 180;
+        const lam = (lon - globeLon) * Math.PI / 180;
+        const x = Math.cos(phi) * Math.sin(lam);
+        const y0 = Math.sin(phi);
+        const z0 = Math.cos(phi) * Math.cos(lam);
+        const tilt = globeLat * Math.PI / 180;
+        const y = y0 * Math.cos(tilt) - z0 * Math.sin(tilt);
+        const z = y0 * Math.sin(tilt) + z0 * Math.cos(tilt);
+        return { x, y, z };
+      }
+
+      function drawGlobe(t) {
+        if (state.activeTab !== 'map') return;
+        const { w, h, ctx } = resizeCanvas(globeCanvas);
+        ctx.clearRect(0, 0, w, h);
+        if (state.globeAutoSpin && !dragGlobe) globeLon += 0.14;
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const R = Math.min(w, h) * 0.41;
+        const accent = getCssVar('--accent', '#00e5ff');
+        const warm = getCssVar('--accent-warm', '#f59e0b');
+        const ok = getCssVar('--ok', '#10b981');
+
+        // Atmosphere glow
+        const g = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R * 1.18);
+        g.addColorStop(0, accent + '22');
+        g.addColorStop(0.75, accent + '0f');
+        g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(cx, cy, R * 1.18, 0, Math.PI * 2); ctx.fill();
+
+        // Outer sphere border
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.6;
+        ctx.globalAlpha = 0.65;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+        // Latitude / longitude grid
+        ctx.lineWidth = 0.8;
+        ctx.globalAlpha = 0.22;
+        for (let lat = -60; lat <= 60; lat += 30) {
+          ctx.beginPath();
+          let started = false;
+          for (let lon = -180; lon <= 180; lon += 6) {
+            const p = latLonToVec(lat, lon);
+            if (p.z > 0) {
+              if (!started) { ctx.moveTo(cx + p.x * R, cy - p.y * R); started = true; }
+              else ctx.lineTo(cx + p.x * R, cy - p.y * R);
+            } else started = false;
+          }
+          ctx.stroke();
+        }
+        for (let lon = -180; lon < 180; lon += 30) {
+          ctx.beginPath();
+          let started = false;
+          for (let lat = -84; lat <= 84; lat += 6) {
+            const p = latLonToVec(lat, lon);
+            if (p.z > 0) {
+              if (!started) { ctx.moveTo(cx + p.x * R, cy - p.y * R); started = true; }
+              else ctx.lineTo(cx + p.x * R, cy - p.y * R);
+            } else started = false;
+          }
+          ctx.stroke();
+        }
+
+        // Continents polygons
+        ctx.globalAlpha = 0.88;
+        ctx.strokeStyle = accent;
+        ctx.fillStyle = accent + '1c';
+        ctx.lineWidth = 1.3;
+        CONTINENTS.forEach((poly) => {
+          const pts = poly.map(([la, lo]) => latLonToVec(la, lo));
+          if (pts.every((p) => p.z <= 0.02)) return;
+          ctx.beginPath();
+          let active = false;
+          pts.forEach((p) => {
+            if (p.z > -0.05) {
+              const px = cx + p.x * R;
+              const py = cy - p.y * R;
+              if (!active) { ctx.moveTo(px, py); active = true; }
+              else ctx.lineTo(px, py);
+            }
+          });
+          if (active) {
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        });
+
+        // Orbital Veronica Satellite Track
+        ctx.save();
+        ctx.strokeStyle = warm;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, R * 1.18, R * 0.34, -0.35, 0, Math.PI * 2);
+        ctx.stroke();
+        const satA = t * 0.7;
+        const sx = cx + Math.cos(satA) * R * 1.18 * Math.cos(-0.35) - Math.sin(satA) * R * 0.34 * Math.sin(-0.35);
+        const sy = cy + Math.cos(satA) * R * 1.18 * Math.sin(-0.35) + Math.sin(satA) * R * 0.34 * Math.cos(-0.35);
+        ctx.fillStyle = warm;
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(sx, sy, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Dispatch Flight Arc (Malibu HQ -> Target)
+        if (state.dispatchArc) {
+          const arc = state.dispatchArc;
+          arc.progress = Math.min(1, arc.progress + 0.006);
+          const from = latLonToVec(arc.from.lat, arc.from.lon);
+          const to = latLonToVec(arc.to.lat, arc.to.lon);
+          ctx.save();
+          ctx.strokeStyle = warm;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let i = 0; i <= 40; i++) {
+            const f = (i / 40) * arc.progress;
+            const lat = arc.from.lat + (arc.to.lat - arc.from.lat) * f;
+            const lon = arc.from.lon + (arc.to.lon - arc.from.lon) * f;
+            const elev = 1 + Math.sin(f * Math.PI) * 0.24;
+            const p = latLonToVec(lat, lon);
+            const px = cx + p.x * R * elev;
+            const py = cy - p.y * R * elev;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          // Suit marker tip
+          const curLat = arc.from.lat + (arc.to.lat - arc.from.lat) * arc.progress;
+          const curLon = arc.from.lon + (arc.to.lon - arc.from.lon) * arc.progress;
+          const curElev = 1 + Math.sin(arc.progress * Math.PI) * 0.24;
+          const tip = latLonToVec(curLat, curLon);
+          ctx.fillStyle = state.theme === 'lab' ? '#0f172a' : '#ffffff';
+          ctx.beginPath(); ctx.arc(cx + tip.x * R * curElev, cy - tip.y * R * curElev, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          const rem = Math.max(0, Math.round((1 - arc.progress) * 18));
+          document.getElementById('dispatchEta').textContent = `${rem}s`;
+          if (arc.progress >= 1 && !arc.done) {
+            arc.done = true;
+            jarvisSay(`Mark suit arrived on station at ${arc.to.name}, sir.`);
+            addLog('DISPATCH', `Autonomous armor reached ${arc.to.name}`);
+            setTimeout(() => {
+              document.getElementById('dispatchOverlay').classList.add('hidden');
+            }, 2200);
+          }
+          void from; void to;
+        }
+
+        // Sector Pins
+        SECTORS.forEach((s) => {
+          const p = latLonToVec(s.lat, s.lon);
+          if (p.z <= 0) return;
+          const px = cx + p.x * R;
+          const py = cy - p.y * R;
+          const selected = s.id === state.selectedSectorId;
+          const col = s.threat === 'ELEVATED' ? warm : ok;
+          ctx.save();
+          if (selected) {
+            const pulseR = 10 + Math.sin(t * 5) * 4;
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(px, py, pulseR, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.fillStyle = selected ? '#ffffff' : col;
+          ctx.beginPath(); ctx.arc(px, py, selected ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.font = '11px ui-monospace, monospace';
+          ctx.fillStyle = getCssVar('--text-main', '#e2f4ff');
+          ctx.fillText(s.label || s.name.toUpperCase(), px + 8, py + 4);
+          ctx.restore();
+        });
+      }
+
+      function renderSectors() {
+        const list = document.getElementById('sectorList');
+        list.innerHTML = SECTORS.map((s) => {
+          const sel = s.id === state.selectedSectorId;
+          return `
+            <button type="button" data-sector="${s.id}" class="sector-btn w-full text-left p-2.5 rounded-md border cursor-pointer transition-colors ${sel ? 'hud-tab-active' : 'border-[var(--line)] hover:border-[var(--accent)]'}" style="background: rgba(var(--accent-rgb), ${sel ? '0.16' : '0.04'});">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-[var(--text-main)]">${escapeHtml(s.name)}</span>
+                <span class="hud-mono text-xs ${s.threat === 'ELEVATED' ? 'text-[var(--accent-warm)]' : 'text-[var(--ok)]'}">${s.threat}</span>
+              </div>
+              <div class="hud-mono text-xs text-[var(--text-dim)] mt-0.5">${s.lat.toFixed(2)}°, ${s.lon.toFixed(2)}° • ${s.latency}ms</div>
+            </button>`;
+        }).join('');
+
+        list.querySelectorAll('.sector-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedSectorId = btn.dataset.sector;
+            const s = SECTORS.find((x) => x.id === state.selectedSectorId);
+            if (s) {
+              globeLon = s.lon;
+              globeLat = s.lat * 0.65;
+            }
+            playTone('click');
+            renderSectors();
+          });
+        });
+
+        const cur = SECTORS.find((s) => s.id === state.selectedSectorId) || SECTORS[0];
+        document.getElementById('targetName').textContent = cur.name;
+        const badge = document.getElementById('targetThreat');
+        badge.textContent = cur.threat;
+        badge.className = `hud-mono text-xs px-2 py-0.5 rounded ${cur.threat === 'ELEVATED' ? 'hud-badge-warn text-[var(--accent-warm)]' : 'hud-badge-ok text-[var(--ok)]'}`;
+        document.getElementById('targetCoords').textContent = `${Math.abs(cur.lat).toFixed(2)}°${cur.lat >= 0 ? 'N' : 'S'}, ${Math.abs(cur.lon).toFixed(2)}°${cur.lon >= 0 ? 'E' : 'W'}`;
+        document.getElementById('targetDist').textContent = `${cur.dist.toLocaleString()} km`;
+        document.getElementById('targetFlight').textContent = cur.dist === 0 ? 'ON SITE' : `${(cur.dist / 5186).toFixed(1)} hrs`;
+        document.getElementById('targetLatency').textContent = `${cur.latency} ms`;
+        document.getElementById('targetNotes').textContent = cur.notes;
+      }
+
+      function startDispatch() {
+        const dest = SECTORS.find((s) => s.id === state.selectedSectorId) || SECTORS[0];
+        const hq = SECTORS.find((s) => s.id === 'malibu');
+        const from = dest.id === 'malibu' ? SECTORS.find((s) => s.id === 'nyc') : hq;
+        state.dispatchArc = { from, to: dest, progress: 0, done: false };
+        document.getElementById('dispatchTargetName').textContent = dest.name.toUpperCase();
+        document.getElementById('dispatchOverlay').classList.remove('hidden');
+        playTone('repulsor');
+        addLog('DISPATCH', `Launched suit trajectory: ${from.name} → ${dest.name}`);
+      }
+
+      // ---------- Workshop Hangar & Exploded Blueprint Deck ----------
+      function renderArmors() {
+        const grid = document.getElementById('armorGrid');
+        grid.innerHTML = ARMORS.map((a) => {
+          const sel = a.id === state.selectedArmorId;
+          const active = a.id === state.activeArmorId;
+          return `
+            <button type="button" data-armor="${a.id}" class="armor-card text-left p-3 rounded-lg border cursor-pointer transition-all ${sel ? 'hud-tab-active' : 'border-[var(--line)] hover:border-[var(--accent)]'}" style="background: rgba(var(--accent-rgb), ${sel ? '0.14' : '0.04'});">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-sm text-[var(--text-main)]">${escapeHtml(a.name)}</span>
+                <span class="hud-mono text-xs ${active ? 'text-[var(--ok)]' : 'text-[var(--accent)]'}">${active ? 'ACTIVE' : `${a.output} GJ/s`}</span>
+              </div>
+              <div class="hud-mono text-xs text-[var(--text-dim)] mt-0.5">${escapeHtml(a.era)}</div>
+              <div class="mt-2 h-1 rounded-full hud-track overflow-hidden">
+                <div class="h-full bg-[var(--accent)]" style="width: ${Math.min(100, Math.round(a.output * 10))}%;"></div>
+              </div>
+            </button>`;
+        }).join('');
+
+        grid.querySelectorAll('.armor-card').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedArmorId = btn.dataset.armor;
+            playTone('click');
+            renderArmors();
+          });
+        });
+
+        const a = ARMORS.find((x) => x.id === state.selectedArmorId) || ARMORS[5];
+        document.getElementById('selectedArmorTitle').textContent = `${a.name.toUpperCase()} — ${a.material.toUpperCase()}`;
+        document.getElementById('selectedArmorOutput').textContent = `${a.output} GJ/s • M${a.maxMach}`;
+        document.getElementById('selectedArmorDesc').textContent = a.desc;
+      }
+
+      const bpCanvas = document.getElementById('blueprintCanvas');
+      function drawBlueprint() {
+        const { w, h, ctx } = resizeCanvas(bpCanvas);
+        ctx.clearRect(0, 0, w, h);
+        const accent = getCssVar('--accent', '#00e5ff');
+        const warm = getCssVar('--accent-warm', '#f59e0b');
+        const exp = (state.explodePct / 100) * 62;
+        const cx = w / 2;
+        const cy = h / 2;
+
+        // Blueprint guide lines
+        ctx.strokeStyle = accent + '20';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+
+        const labels = state.blueprintMode === 'reactor'
+          ? ['Outer Bezel', 'Copper Coils', 'Vibranium Ring', 'Plasma Core']
+          : state.blueprintMode === 'repulsor'
+            ? ['Palm Aperture', 'Focusing Lens', 'Capacitor Ring', 'Stabilizer Mount']
+            : ['Outer Shell', 'Gold Faceplate', 'HUD Optics Array', 'Neural Link'];
+
+        for (let i = 0; i < 4; i++) {
+          const offsetX = (i - 1.5) * exp * 0.95;
+          const offsetY = (i - 1.5) * -exp * 0.22;
+          const r = 68 - i * 13;
+          ctx.save();
+          ctx.translate(cx + offsetX, cy + offsetY);
+          ctx.strokeStyle = i === 3 ? warm : accent;
+          ctx.fillStyle = (i === 3 ? warm : accent) + '14';
+          ctx.lineWidth = i === 3 ? 2.4 : 1.6;
+          ctx.beginPath();
+          if (state.blueprintMode === 'helmet') {
+            ctx.moveTo(0, -r);
+            ctx.lineTo(r * 0.72, -r * 0.5);
+            ctx.lineTo(r * 0.8, r * 0.45);
+            ctx.lineTo(r * 0.35, r * 0.92);
+            ctx.lineTo(-r * 0.35, r * 0.92);
+            ctx.lineTo(-r * 0.8, r * 0.45);
+            ctx.lineTo(-r * 0.72, -r * 0.5);
+            ctx.closePath();
+          } else {
+            ctx.ellipse(0, 0, r * 0.76, r, 0, 0, Math.PI * 2);
+          }
+          ctx.fill();
+          ctx.stroke();
+
+          if (i === 1 && state.blueprintMode === 'reactor') {
+            for (let k = 0; k < 10; k++) {
+              const ang = (k / 10) * Math.PI * 2;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(ang) * r * 0.55, Math.sin(ang) * r * 0.75);
+              ctx.lineTo(Math.cos(ang) * r * 0.75, Math.sin(ang) * r);
+              ctx.stroke();
+            }
+          }
+          const isTop = i % 2 === 0;
+          const ly = isTop ? -(r + 24) : (r + 30);
+          ctx.strokeStyle = accent + '55';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, isTop ? -r : r);
+          ctx.lineTo(0, ly + (isTop ? 6 : -12));
+          ctx.stroke();
+          ctx.font = '11px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = getCssVar('--text-main', '#e2f4ff');
+          ctx.fillText(labels[i], 0, ly);
+          ctx.textAlign = 'left';
+          ctx.restore();
+        }
+      }
+
+      // ---------- Operations Hub (Tasks, Timers, Logs) ----------
+      function addTask(title, prio) {
+        if (!title) return;
+        state.tasks.unshift({ id: Date.now(), title, prio: prio || 'ELEVATED', done: false });
+        safeSet('jarvis_tasks', state.tasks);
+        renderTasks();
+        addLog('TASK', `Added objective: ${title}`);
+      }
+
+      function renderTasks() {
+        const list = document.getElementById('taskList');
+        const activeCount = state.tasks.filter((t) => !t.done).length;
+        document.getElementById('taskCountBadge').textContent = `${activeCount} active`;
+        if (!state.tasks.length) {
+          list.innerHTML = '<div class="text-xs text-[var(--text-dim)] hud-mono py-4 text-center">No mission objectives queued.</div>';
+          return;
+        }
+        list.innerHTML = state.tasks.map((t) => {
+          const badgeCol = t.prio === 'CRITICAL' ? 'text-[var(--danger)]' : (t.prio === 'ELEVATED' ? 'text-[var(--accent-warm)]' : 'text-[var(--ok)]');
+          return `
+            <div class="flex items-center gap-2.5 p-2 rounded-md border border-[var(--line)]" style="background: rgba(var(--accent-rgb),0.04);">
+              <input type="checkbox" data-toggle="${t.id}" ${t.done ? 'checked' : ''} class="accent-[var(--accent)] cursor-pointer w-4 h-4 shrink-0" />
+              <div class="flex-1 min-w-0">
+                <div class="text-xs sm:text-sm truncate ${t.done ? 'line-through text-[var(--text-dim)]' : 'text-[var(--text-main)]'}">${escapeHtml(t.title)}</div>
+                <div class="hud-mono text-xs ${badgeCol}">${t.prio}</div>
+              </div>
+              <button type="button" data-del="${t.id}" class="hud-btn hud-mono text-xs px-2 py-1 rounded cursor-pointer">×</button>
+            </div>`;
+        }).join('');
+
+        list.querySelectorAll('[data-toggle]').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            const item = state.tasks.find((x) => x.id === Number(cb.dataset.toggle));
+            if (item) item.done = cb.checked;
+            safeSet('jarvis_tasks', state.tasks);
+            playTone('click');
+            renderTasks();
+          });
+        });
+        list.querySelectorAll('[data-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.tasks = state.tasks.filter((x) => x.id !== Number(btn.dataset.del));
+            safeSet('jarvis_tasks', state.tasks);
+            renderTasks();
+          });
+        });
+      }
+
+      function createTimer(label, totalSec) {
+        state.timers.unshift({ id: Date.now() + Math.random(), label, total: totalSec, remaining: totalSec, done: false });
+        renderTimers();
+        addLog('TIMER', `Started "${label}" (${totalSec}s)`);
+      }
+
+      function fmtSec(sec) {
+        const s = Math.max(0, Math.ceil(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        const h = Math.floor(m / 60);
+        return h > 0
+          ? `${String(h).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:${String(r).padStart(2, '0')}`
+          : `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      function renderTimers() {
+        const list = document.getElementById('timerList');
+        if (!state.timers.length) {
+          list.innerHTML = '<div class="text-xs text-[var(--text-dim)] hud-mono py-4 text-center">No active countdown timers.</div>';
+          return;
+        }
+        list.innerHTML = state.timers.map((tm) => {
+          const pct = Math.max(0, Math.min(100, (tm.remaining / tm.total) * 100));
+          return `
+            <div class="p-2.5 rounded-md border border-[var(--line)] space-y-1.5" style="background: rgba(var(--accent-rgb),0.04);">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold truncate">${escapeHtml(tm.label)}</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="hud-mono text-sm font-bold ${tm.done ? 'text-[var(--ok)]' : 'text-[var(--accent)]'}">${tm.done ? 'DONE' : fmtSec(tm.remaining)}</span>
+                  <button type="button" data-tdel="${tm.id}" class="hud-btn hud-mono text-xs px-2 py-0.5 rounded cursor-pointer">×</button>
+                </div>
+              </div>
+              <div class="h-1 rounded-full hud-track overflow-hidden">
+                <div class="h-full ${tm.done ? 'bg-[var(--ok)]' : 'bg-[var(--accent)]'}" style="width: ${pct}%;"></div>
+              </div>
+            </div>`;
+        }).join('');
+        list.querySelectorAll('[data-tdel]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.timers = state.timers.filter((x) => String(x.id) !== btn.dataset.tdel);
+            renderTimers();
+          });
+        });
+      }
+
+      function renderLogs() {
+        const box = document.getElementById('systemLog');
+        box.innerHTML = state.logs.map((l) => `
+          <div class="flex gap-2 border-b hud-log-row pb-1">
+            <span class="text-[var(--text-dim)] shrink-0">${l.ts}</span>
+            <span class="text-[var(--accent)] font-bold shrink-0">[${escapeHtml(l.tag)}]</span>
+            <span class="text-[var(--text-main)]">${escapeHtml(l.message)}</span>
+          </div>`).join('');
+      }
+
+      // ---------- Voice Recognition (graceful sandbox fallback) ----------
+      function startMic() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          showToast('Voice mic unavailable in this browser frame — use the quick command bar below.');
+          document.getElementById('quickCmdInput').focus();
+          return;
+        }
+        try {
+          const rec = new SpeechRec();
+          rec.lang = 'en-US';
+          rec.interimResults = false;
+          rec.maxAlternatives = 1;
+          document.getElementById('micLabel').textContent = 'LISTENING';
+          document.getElementById('micDot').style.background = '#ff4d4f';
+          rec.onresult = (e) => {
+            const heard = e.results[0][0].transcript;
+            handleCommand(heard);
+          };
+          rec.onerror = () => {
+            showToast('Microphone access blocked or unavailable.');
+          };
+          rec.onend = () => {
+            document.getElementById('micLabel').textContent = 'MIC';
+            document.getElementById('micDot').style.background = 'var(--accent)';
+          };
+          rec.start();
+        } catch {
+          showToast('Could not start voice recognition. Type a command instead.');
+        }
+      }
+
+      // ---------- Event Wiring ----------
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('brandResetBtn').addEventListener('click', () => switchTab('hud'));
+
+      document.querySelectorAll('.theme-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyTheme(btn.dataset.theme);
+          playTone('click');
+        });
+      });
+
+      document.getElementById('sfxToggleBtn').addEventListener('click', (e) => {
+        state.sfxEnabled = !state.sfxEnabled;
+        e.currentTarget.textContent = state.sfxEnabled ? 'SFX ON' : 'SFX OFF';
+      });
+      document.getElementById('voiceToggleBtn').addEventListener('click', (e) => {
+        state.voiceEnabled = !state.voiceEnabled;
+        e.currentTarget.textContent = state.voiceEnabled ? 'VOICE ON' : 'VOICE OFF';
+        if (state.voiceEnabled) speak('Voice interface online, sir.');
+      });
+      document.getElementById('micBtn').addEventListener('click', startMic);
+
+      // Suit SVG zones
+      document.querySelectorAll('.suit-zone').forEach((el) => {
+        const selectZone = () => {
+          state.selectedZone = el.dataset.zone;
+          updateSuitUI();
+          playTone('click');
+        };
+        el.addEventListener('click', selectZone);
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectZone(); }
+        });
+      });
+
+      document.getElementById('impactBtn').addEventListener('click', simulateImpact);
+      document.getElementById('repairBtn').addEventListener('click', runRepair);
+      document.getElementById('fireRepulsorBtn').addEventListener('click', () => {
+        triggerRepulsorPulse();
+        jarvisSay('Repulsor emitters fired at calibrated intensity.');
+      });
+      document.getElementById('shieldToggleBtn').addEventListener('click', () => {
+        state.shieldsOn = !state.shieldsOn;
+        updatePowerUI();
+        playTone('click');
+        jarvisSay(state.shieldsOn ? 'Nano shields engaged.' : 'Nano shields offline.');
+      });
+      document.getElementById('housePartyBtn').addEventListener('click', () => handleCommand('house party protocol'));
+      document.getElementById('scanHudBtn').addEventListener('click', () => handleCommand('status report'));
+      document.getElementById('coreShapeBtn').addEventListener('click', (e) => {
+        state.coreShape = state.coreShape === 'triangle' ? 'hex' : 'triangle';
+        e.currentTarget.textContent = state.coreShape === 'triangle' ? 'TRIANGLE MK6' : 'HEX MK85';
+        playTone('click');
+      });
+      document.getElementById('overdriveBtn').addEventListener('click', () => {
+        state.overdrive = !state.overdrive;
+        updatePowerUI();
+        playTone(state.overdrive ? 'repulsor' : 'click');
+      });
+
+      // Power sliders
+      ['pwrThrusters', 'pwrWeapons', 'pwrShields', 'flightThrottle'].forEach((id) => {
+        const map = { pwrThrusters: 'thrusters', pwrWeapons: 'weapons', pwrShields: 'shields', flightThrottle: 'throttle' };
+        document.getElementById(id).addEventListener('input', (e) => {
+          state.power[map[id]] = Number(e.target.value);
+          updatePowerUI();
+        });
+      });
+
+      // Chat & Command Bars
+      document.getElementById('chatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('chatInput');
+        handleCommand(inp.value);
+        inp.value = '';
+      });
+      document.getElementById('quickCmdForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('quickCmdInput');
+        handleCommand(inp.value);
+        inp.value = '';
+      });
+      document.querySelectorAll('.chip-cmd').forEach((btn) => {
+        btn.addEventListener('click', () => handleCommand(btn.dataset.cmd));
+      });
+      document.getElementById('clearChatBtn').addEventListener('click', () => {
+        state.chat = [];
+        jarvisSay('Conversation buffer cleared, sir. Standing by.');
+      });
+
+      // Global Radar controls
+      document.getElementById('globeSpinBtn').addEventListener('click', (e) => {
+        state.globeAutoSpin = !state.globeAutoSpin;
+        e.currentTarget.textContent = `AUTO-SPIN: ${state.globeAutoSpin ? 'ON' : 'OFF'}`;
+      });
+      document.getElementById('dispatchSuitBtn').addEventListener('click', startDispatch);
+
+      // Workshop controls
+      document.getElementById('loadArmorBtn').addEventListener('click', () => {
+        const armor = ARMORS.find((a) => a.id === state.selectedArmorId);
+        if (!armor) return;
+        state.activeArmorId = armor.id;
+        applyTheme(armor.theme);
+        updatePowerUI();
+        renderArmors();
+        playTone('repair');
+        jarvisSay(`${armor.name} loaded onto active HUD chassis. Peak output ${armor.output} GJ/s.`);
+      });
+      document.querySelectorAll('.bp-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.blueprintMode = btn.dataset.bp;
+          document.querySelectorAll('.bp-btn').forEach((b) => b.classList.toggle('hud-tab-active', b === btn));
+          drawBlueprint();
+          playTone('click');
+        });
+      });
+      document.getElementById('explodeSlider').addEventListener('input', (e) => {
+        state.explodePct = Number(e.target.value);
+        document.getElementById('explodeVal').textContent = `${state.explodePct}%`;
+        drawBlueprint();
+      });
+
+      document.getElementById('calcEvalBtn').addEventListener('click', () => {
+        const expr = document.getElementById('calcExpr').value;
+        try {
+          const r = safeEvalMath(expr);
+          document.getElementById('calcOut').textContent = Number.isInteger(r) ? r.toString() : r.toFixed(4).replace(/\.?0+$/, '');
+          playTone('click');
+        } catch (err) {
+          document.getElementById('calcOut').textContent = err.message;
+        }
+      });
+      document.getElementById('calcExpr').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('calcEvalBtn').click();
+      });
+      const updateConv = () => {
+        document.getElementById('convOut').textContent = convertUnit(
+          document.getElementById('convValue').value,
+          document.getElementById('convType').value
+        );
+      };
+      document.getElementById('convValue').addEventListener('input', updateConv);
+      document.getElementById('convType').addEventListener('change', updateConv);
+
+      // Ops controls
+      document.getElementById('taskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('taskTitleInput');
+        addTask(inp.value.trim(), document.getElementById('taskPrioSelect').value);
+        inp.value = '';
+        playTone('click');
+      });
+      document.getElementById('timerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const label = document.getElementById('timerNameInput').value.trim() || 'Mission Countdown';
+        const sec = Math.max(1, parseInt(document.getElementById('timerSecInput').value, 10) || 60);
+        createTimer(label, sec);
+        document.getElementById('timerNameInput').value = '';
+        playTone('click');
+      });
+      document.getElementById('quickTimerBtn').addEventListener('click', () => createTimer('Quick Arc Recharge', 30));
+      document.getElementById('notesArea').value = state.notes;
+      document.getElementById('notesArea').addEventListener('input', (e) => {
+        state.notes = e.target.value;
+        safeSet('jarvis_notes', state.notes);
+        const st = document.getElementById('noteSavedStatus');
+        st.textContent = 'SAVED';
+      });
+      document.getElementById('clearLogsBtn').addEventListener('click', () => {
+        state.logs = [];
+        renderLogs();
+      });
+
+      // Keyboard shortcuts (Ctrl+K or '/' focuses command input; 1-5 switch tabs)
+      window.addEventListener('keydown', (e) => {
+        const tag = document.activeElement?.tagName;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          document.getElementById('quickCmdInput').focus();
+          return;
+        }
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === '/') {
+          e.preventDefault();
+          document.getElementById('quickCmdInput').focus();
+        } else if (['1', '2', '3', '4', '5'].includes(e.key)) {
+          const tabs = ['hud', 'assistant', 'map', 'workshop', 'ops'];
+          switchTab(tabs[Number(e.key) - 1]);
+        }
+      });
+
+      // ---------- Live Clocks, Voice Bars & Timers ----------
+      setInterval(() => {
+        const now = new Date();
+        document.getElementById('liveClock').textContent = `${now.toTimeString().slice(0, 8)} LOC`;
+
+        let changed = false;
+        state.timers.forEach((tm) => {
+          if (!tm.done) {
+            tm.remaining -= 1;
+            changed = true;
+            if (tm.remaining <= 0) {
+              tm.remaining = 0;
+              tm.done = true;
+              playTone('timer');
+              jarvisSay(`Timer complete, sir: "${tm.label}".`);
+            }
+          }
+        });
+        if (changed) renderTimers();
+      }, 1000);
+
+      // ---------- Main 60fps Animation Loop ----------
+      function animate(ts) {
+        const t = ts * 0.001;
+        drawReactor(t);
+        drawWave(t);
+        drawGlobe(t);
+
+        // Animate voice visualizer bars
+        const bars = document.querySelectorAll('#voiceBars span');
+        bars.forEach((b, i) => {
+          const h = state.speaking
+            ? 6 + Math.abs(Math.sin(t * 10 + i * 1.1)) * 16
+            : 4 + Math.abs(Math.sin(t * 2 + i * 0.8)) * 5;
+          b.style.height = `${h.toFixed(0)}px`;
+        });
+        requestAnimationFrame(animate);
+      }
+
+      // ---------- Boot Sequence ----------
+      function finishBoot() {
+        const overlay = document.getElementById('bootOverlay');
+        if (!overlay || overlay.style.display === 'none') return;
+        overlay.style.opacity = '0';
+        overlay.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => { overlay.style.display = 'none'; }, 260);
+        playTone('boot');
+      }
+
+      document.getElementById('bootSkipBtn').addEventListener('click', () => {
+        finishBoot();
+      });
+
+      const bootSteps = [
+        [28, 'Synchronizing Arc Reactor coils...'],
+        [56, 'Loading Stark Tactical HUD matrices...'],
+        [82, 'Connecting Veronica orbital relay...'],
+        [100, 'J.A.R.V.I.S. online. Welcome back, sir.']
+      ];
+      bootSteps.forEach(([pct, msg], idx) => {
+        setTimeout(() => {
+          document.getElementById('bootBar').style.width = `${pct}%`;
+          document.getElementById('bootStatus').textContent = msg;
+          if (idx === bootSteps.length - 1) setTimeout(finishBoot, 260);
+        }, (idx + 1) * 260);
+      });
+
+
+      // ---------- Desktop Python Bridge (Auto-activates when served by jarvis_server.py) ----------
+      async function runDesktopAction(action, query = '') {
+        if (!state.desktopMode) {
+          if (action.startsWith('open_')) {
+            const urls = {
+              open_youtube: 'https://www.youtube.com',
+              open_google: 'https://www.google.com',
+              open_github: 'https://github.com',
+              open_gmail: 'https://mail.google.com',
+              open_wikipedia: 'https://www.wikipedia.org'
+            };
+            if (urls[action]) {
+              window.open(urls[action], '_blank', 'noopener');
+              return jarvisSay(`Opening link in a new tab, ${state.callsign}.`);
+            }
+          }
+          if (action === 'search_web' && query) {
+            window.open('https://www.google.com/search?q=' + encodeURIComponent(query), '_blank', 'noopener');
+            return jarvisSay(`Searching for "${query}", ${state.callsign}.`);
+          }
+          return jarvisSay(`Native desktop actions require launching via START-JARVIS-WINDOWS.bat / MAC / Linux desktop package, ${state.callsign}.`);
+        }
+        try {
+          const r = await fetch('/api/action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, query })
+          });
+          const data = await r.json();
+          jarvisSay(data.message || 'Action executed.');
+          addLog('DESKTOP', data.message || action);
+        } catch (err) {
+          jarvisSay(`Desktop bridge error: ${err.message}`);
+        }
+      }
+
+      async function syncMemoryToDesktop() {
+        if (!state.desktopMode) return;
+        try {
+          await fetch('/api/memory', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              callsign: state.callsign,
+              theme: state.theme,
+              coreVisual: state.coreVisual,
+              tasks: state.tasks,
+              notes: state.notes
+            })
+          });
+        } catch {}
+      }
+
+      async function pollSystemTelemetry() {
+        if (!state.desktopMode) return;
+        try {
+          const r = await fetch('/api/system');
+          if (!r.ok) return;
+          const sys = await r.json();
+          state.sysTelemetry = sys;
+
+          document.getElementById('stat1Label').textContent = 'Real CPU Load';
+          document.getElementById('statOutput').textContent = sys.cpu_percent !== null ? String(sys.cpu_percent) : 'N/A';
+          document.getElementById('stat1Unit').textContent = `% • ${sys.cpu_cores} CORES`;
+          document.getElementById('barOutput').style.width = `${Math.min(100, sys.cpu_percent || 0)}%`;
+
+          document.getElementById('stat2Label').textContent = 'System RAM';
+          document.getElementById('statIntegrity').textContent = sys.ram?.percent !== null ? String(sys.ram.percent) : '100';
+          const barI = document.getElementById('barIntegrity');
+          barI.style.width = `${Math.min(100, sys.ram?.percent || 0)}%`;
+          barI.style.background = (sys.ram?.percent || 0) > 85 ? '#ff4d4f' : '#10b981';
+
+          document.getElementById('stat3Label').textContent = 'Disk Usage';
+          document.getElementById('statAltitude').textContent = sys.disk?.used_gb !== null ? `${sys.disk.used_gb} / ${sys.disk.total_gb}` : '--';
+          document.getElementById('stat3Unit').textContent = `GB • ${sys.disk?.percent ?? 0}%`;
+          document.getElementById('barMach').style.width = `${Math.min(100, sys.disk?.percent || 0)}%`;
+
+          document.getElementById('stat4Label').textContent = sys.battery ? 'Battery' : 'Host Platform';
+          document.getElementById('statTemp').textContent = sys.battery ? `${sys.battery.percent}` : sys.os.split(' ')[0];
+          document.getElementById('stat4Unit').textContent = sys.battery ? `% • ${sys.battery.plugged ? 'CHARGING' : 'BATTERY'}` : `• ${sys.machine}`;
+          document.getElementById('barTemp').style.width = sys.battery ? `${sys.battery.percent}%` : '68%';
+
+          document.getElementById('headerStatusText').textContent = `DESKTOP LIVE // ${sys.hostname || 'LOCAL'} • RAM ${sys.ram?.percent ?? '--'}%`;
+        } catch {}
+      }
+
+      async function detectDesktopServer() {
+        if (!/^https?:$/.test(window.location.protocol)) return;
+        try {
+          const r = await fetch('/api/ping');
+          if (!r.ok) return;
+          const info = await r.json();
+          if (info && info.mode === 'desktop') {
+            state.desktopMode = true;
+            const badge = document.getElementById('runtimeModeBadge');
+            badge.textContent = 'DESKTOP LIVE';
+            badge.className = 'hud-mono text-xs px-2 py-0.5 rounded border border-[var(--ok)] text-[var(--ok)] hidden md:inline-block';
+            try {
+              const mr = await fetch('/api/memory');
+              const mem = await mr.json();
+              if (mem.callsign) { state.callsign = mem.callsign; document.getElementById('callsignBtn').textContent = mem.callsign.toUpperCase(); }
+              if (mem.tasks && Array.isArray(mem.tasks)) { state.tasks = mem.tasks; renderTasks(); }
+              if (typeof mem.notes === 'string') { state.notes = mem.notes; document.getElementById('notesArea').value = mem.notes; }
+            } catch {}
+            pollSystemTelemetry();
+            setInterval(pollSystemTelemetry, 2500);
+            addLog('DESKTOP', 'Connected to local Python OS telemetry & launcher engine');
+          }
+        } catch {}
+      }
+
+      // Override coreVisual toggle button
+      function updateCoreVisualUI() {
+        const isNeural = state.coreVisual === 'neural';
+        document.getElementById('coreVisualBtn').textContent = isNeural ? 'NEURAL ORB' : 'ARC REACTOR';
+        document.getElementById('coreVisualBtn').classList.toggle('hud-tab-active', isNeural);
+        document.getElementById('coreShapeBtn').style.display = isNeural ? 'none' : '';
+        document.getElementById('coreTitleLabel').textContent = isNeural ? 'J.A.R.V.I.S. Neural Matrix' : '3D Arc Reactor Core';
+      }
+      document.getElementById('coreVisualBtn').addEventListener('click', () => {
+        state.coreVisual = state.coreVisual === 'neural' ? 'reactor' : 'neural';
+        safeSet('jarvis_core_visual', state.coreVisual);
+        updateCoreVisualUI();
+        syncMemoryToDesktop();
+        playTone('click');
+      });
+
+      // Custom callsign button
+      document.getElementById('callsignBtn').textContent = state.callsign.toUpperCase();
+      document.getElementById('callsignBtn').addEventListener('click', () => {
+        const next = window.prompt('How should J.A.R.V.I.S. address you?', state.callsign);
+        if (next && next.trim()) {
+          state.callsign = next.trim().slice(0, 18);
+          safeSet('jarvis_callsign', state.callsign);
+          document.getElementById('callsignBtn').textContent = state.callsign.toUpperCase();
+          syncMemoryToDesktop();
+          jarvisSay(`Callsign updated. At your service, ${state.callsign}.`);
+        }
+      });
+
+      // Desktop action buttons inside AI Console
+      document.querySelectorAll('.desk-act-btn').forEach((btn) => {
+        btn.addEventListener('click', () => runDesktopAction(btn.dataset.action));
+      });
+
+      // Extend handleCommand with live desktop/web open & search commands
+      const origHandleCommand = handleCommand;
+      handleCommand = function(rawInput) {
+        const txt = String(rawInput || '').trim();
+        const low = txt.toLowerCase();
+        const openMap = {
+          'open youtube': 'open_youtube',
+          'open google': 'open_google',
+          'open github': 'open_github',
+          'open gmail': 'open_gmail',
+          'open wikipedia': 'open_wikipedia',
+          'open calculator': 'open_calculator',
+          'open files': 'open_files',
+          'open folder': 'open_files'
+        };
+        for (const [phrase, act] of Object.entries(openMap)) {
+          if (low.includes(phrase)) {
+            state.chat.push({ role: 'user', text: txt, ts: new Date().toTimeString().slice(0, 5) });
+            renderChat();
+            return runDesktopAction(act);
+          }
+        }
+        const searchMatch = txt.match(/^(?:search|google|look up)\s+(.+)/i);
+        if (searchMatch) {
+          state.chat.push({ role: 'user', text: txt, ts: new Date().toTimeString().slice(0, 5) });
+          renderChat();
+          return runDesktopAction('search_web', searchMatch[1]);
+        }
+        if (/neural|orb|sphere|ultron/.test(low)) {
+          state.coreVisual = 'neural';
+          updateCoreVisualUI();
+          state.chat.push({ role: 'user', text: txt, ts: new Date().toTimeString().slice(0, 5) });
+          renderChat();
+          return jarvisSay(`Switching centerpiece to the J.A.R.V.I.S. Neural Matrix, ${state.callsign}.`);
+        }
+        if (/arc reactor|reactor view/.test(low)) {
+          state.coreVisual = 'reactor';
+          updateCoreVisualUI();
+          state.chat.push({ role: 'user', text: txt, ts: new Date().toTimeString().slice(0, 5) });
+          renderChat();
+          return jarvisSay(`Displaying 3D Arc Reactor geometry, ${state.callsign}.`);
+        }
+        const res = origHandleCommand(rawInput);
+        syncMemoryToDesktop();
+        return res;
+      };
+
+      // Download & Install Modal + PWA Hook
+      let deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+      document.getElementById('downloadAppBtn').addEventListener('click', () => {
+        document.getElementById('installModal').classList.remove('hidden');
+        playTone('click');
+      });
+      document.getElementById('closeInstallModal').addEventListener('click', () => {
+        document.getElementById('installModal').classList.add('hidden');
+      });
+      document.getElementById('installModal').addEventListener('click', (e) => {
+        if (e.target.id === 'installModal') e.currentTarget.classList.add('hidden');
+      });
+      document.getElementById('pwaInstallBtn').addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+        } else {
+          showToast('In Chrome/Edge address bar, click Install App (or Add to Home Screen on mobile).');
+        }
+      });
+      document.getElementById('savePortableBtn').addEventListener('click', () => {
+        const htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'JARVIS-Portable.html';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 200);
+        showToast('Downloading JARVIS-Portable.html!');
+      });
+
+      if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      updateCoreVisualUI();
+      detectDesktopServer();
+
+      // ---------- Initialize ----------
+      applyTheme(state.theme);
+      updateSuitUI();
+      updatePowerUI();
+      renderSectors();
+      renderArmors();
+      renderTasks();
+      renderTimers();
+      drawBlueprint();
+      addLog('BOOT', 'J.A.R.V.I.S. OS v8.5 initialized cleanly');
+      jarvisSay('All systems online, sir. Welcome to the Mark command suite. Try typing "status report", "house party protocol", or clicking the Arc Reactor.', { silentToast: true });
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
