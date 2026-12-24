@@ -184,7 +184,7 @@
   <div id="app" class="app">
     <div id="boot">
       <img src="./logo.png" class="boot-logo" alt="J.A.R.V.I.S." />
-      <div class="mono" style="font-size:10px;letter-spacing:0.28em;color:#fbbf24;">J.A.R.V.I.S. v5.9.5 • PLAY READY</div>
+      <div class="mono" style="font-size:10px;letter-spacing:0.28em;color:#fbbf24;">J.A.R.V.I.S. v5.9.6 • FINAL</div>
       <div style="font-size:25px;font-weight:800;letter-spacing:0.18em;" id="bootTitle">J.A.R.V.I.S.</div>
       <div class="mono" style="font-size:11px;color:#8b9bb4;">Voice • Live Info • Device Control</div>
       <div class="boot-bar"><i id="bootFill"></i></div>
@@ -376,7 +376,7 @@
 
     <div id="updateBanner">
       <div class="grow" id="updateBannerTxt">New version available!</div>
-      <a id="updateDownloadBtn" class="icon-pill ok" href="https://github.com/devanshgupt0008-alt/jarvis-assistant/releases/tag/v5.9.5-PLAY" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">UPDATE</a>
+      <a id="updateDownloadBtn" class="icon-pill ok" href="https://github.com/devanshgupt0008-alt/jarvis-assistant/releases/tag/v5.9.6-FINAL" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">UPDATE</a>
     </div>
     <main class="main">
       <!-- VOICE HOME (Clean Flagship OLED Assistant) -->
@@ -613,7 +613,7 @@
             <span class="icon-pill ok" id="l3Pill">L3: RSA VERIFIED</span>
             <span class="icon-pill ok" id="fwBlockedPill">BLOCKED: 0</span>
           </div>
-          <div class="mono" style="font-size:10.5px;color:var(--dim);" id="verInfoTxt">Version: 5.9.5-PLAY (build 21) • RSA-4096</div>
+          <div class="mono" style="font-size:10.5px;color:var(--dim);" id="verInfoTxt">Version: 5.9.6-FINAL (build 22) • RSA-4096</div>
           <div style="font-size:10px;color:var(--dim);line-height:1.35;">2nd-Phone Alerts: run desktop HTTPS server with <code>--alert-webhook https://ntfy.sh/YOUR-TOPIC</code> or open <code>/alerts</code> on your other phone.</div>
           <div class="row">
             <input id="updUrlIn" class="input grow" placeholder="HTTPS version.json URL (optional)" />
@@ -702,8 +702,8 @@
       fastVoice: getLS('v5_fast', true),
       requireLogin: getLS('v5_req_login', false),
       httpsServerUrl: getLS('v5_srv_url', ''),
-      appVersionCode: 21,
-      appVersionName: '5.9.5-PLAY',
+      appVersionCode: 22,
+      appVersionName: '5.9.6-FINAL',
       airGap: getLS('v5_airgap', true),
       loginFails: 0,
       lockoutUntil: 0,

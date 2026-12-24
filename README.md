@@ -2,18 +2,18 @@
 
 Created by **Devansh Gupta** ([`@devanshgupt0008-alt`](https://github.com/devanshgupt0008-alt)) • Licensed under the **[MIT License](./LICENSE)**.
 
-## Verified HTTPS Release (`v5.9.5-PLAY` / Desktop HTTPS `v13.4-PERKEY`)
+## Verified HTTPS Release (`v5.9.6-FINAL` / Desktop HTTPS `v13.4-PERKEY`)
 
-- **Public Release Page (HTTPS):** https://github.com/devanshgupt0008-alt/jarvis-assistant/releases/tag/v5.9.5-PLAY
+- **Public Release Page (HTTPS):** https://github.com/devanshgupt0008-alt/jarvis-assistant/releases/tag/v5.9.6-FINAL
 - **Privacy Policy (HTTPS):** https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/PRIVACY_POLICY.md
 - **Google Play Store Listing & Upload Guide:** https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/PLAY_STORE_LISTING.md
 
 | File | Size | SHA-256 | Direct HTTPS Link |
 |---|---|---|---|
-| `JARVIS-AI-v5.9.5-Play-Android16.apk` | `300,123` B | `b704ba815569773339886ac19ef778243a6196e5f41df6bbcd4f383f7b176ad6` | [Download APK](https://github.com/devanshgupt0008-alt/jarvis-assistant/raw/main/downloads/JARVIS-AI-v5.9.5-Play-Android16.apk) |
-| `JARVIS-AI-v5.9.5-Play-Android16.aab` | `287,420` B | `1a0bed7d6329a522606b2e4a676a5c0e4b1884042f3681d77d17ffe43bf4edc3` | [Download Play AAB](https://github.com/devanshgupt0008-alt/jarvis-assistant/raw/main/downloads/JARVIS-AI-v5.9.5-Play-Android16.aab) |
+| `JARVIS-AI-v5.9.6-Final-Android16.apk` | `300,123` B | `9678ae41e8751fa4d86bd4e89290c0e690e021a05efb606f3e0f345142eddb26` | [Download APK](https://github.com/devanshgupt0008-alt/jarvis-assistant/raw/main/downloads/JARVIS-AI-v5.9.6-Final-Android16.apk) |
+| `JARVIS-AI-v5.9.6-Final-Android16.aab` | `287,426` B | `616c84051fb4d29e2aa3dc770a3c5e51550cea5200465ad94934aa050f7fe386` | [Download Play AAB](https://github.com/devanshgupt0008-alt/jarvis-assistant/raw/main/downloads/JARVIS-AI-v5.9.6-Final-Android16.aab) |
 | `JARVIS-Stark-Edition-HTTPS-v13.4.zip` | `569,186` B | `2aeaca2c54f94d9d4b737ee30ff40567c05d9572662371f425e9e1f09d8698a8` | [Download Server ZIP](https://github.com/devanshgupt0008-alt/jarvis-assistant/raw/main/downloads/JARVIS-Stark-Edition-HTTPS-v13.4.zip) |
-| `SHA256SUMS.v5.9.5.txt` | `204` B | Checksum manifest | [View Checksums](https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/downloads/SHA256SUMS.v5.9.5.txt) |
+| `SHA256SUMS.v5.9.6.txt` | `206` B | Checksum manifest | [View Checksums](https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/downloads/SHA256SUMS.v5.9.6.txt) |
 
 APK / AAB signing certificate SHA-256 (`4096-bit RSA`): `63c8bd2f6072cbda741f9b73774ceb6715338a2364308a9f6a7e32e2903d4a82` *(private signing keystore is intentionally excluded from this repository)*.
 

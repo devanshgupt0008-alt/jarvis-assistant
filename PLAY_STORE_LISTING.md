@@ -39,7 +39,7 @@ Developer: Devansh Gupta (@devanshgupt0008-alt)
 - **Privacy Policy URL:** `https://github.com/devanshgupt0008-alt/jarvis-assistant/blob/main/PRIVACY_POLICY.md`
 - **App Icon (512×512 PNG):** `play-store/icon-512.png`
 - **Feature Graphic (1024×500 PNG):** `play-store/feature-graphic-1024x500.png`
-- **Upload Bundle:** `downloads/JARVIS-AI-v5.9.5-Play-Android16.aab` (`targetSdk 36`, `minSdk 24`)
+- **Upload Bundle:** `downloads/JARVIS-AI-v5.9.6-Final-Android16.aab` (`targetSdk 36`, `minSdk 24`)
 
 ## 3. Play Console Declarations to Complete
 
